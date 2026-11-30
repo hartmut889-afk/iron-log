@@ -2200,6 +2200,7 @@ function bodySectHTML(){
   </div>`;
 }
 
+let maxOpen=new Set();
 function maxSectHTML(){
   const used=new Set();
   for(const k in S.days) for(const en of S.days[k].entries) if(BYID[en.ex]) used.add(en.ex);
@@ -2208,15 +2209,22 @@ function maxSectHTML(){
   const rows=[...used].map(id=>({id,e:BYID[id],b:bestOf(id)}))
     .sort((a,b)=>(order.indexOf(a.e.part)-order.indexOf(b.e.part))||((b.b.w||0)-(a.b.w||0)));
   const withRec=rows.filter(r=>r.b.w).length;
-  return `
-  <div class="sect">
-    <div class="secth"><span class="lbl">最大重量</span><span class="rule"></span></div>
-    ${rows.length?`<div class="maxlist">${rows.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
+  const groups=order.map(p=>({p,list:rows.filter(r=>r.e.part===p)})).filter(g=>g.list.length);
+  const rowHTML=list=>list.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
         <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
         <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
         <span>${b.w?`<div class="w num">${dispW(b.w)}<em>${u()}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
-      </button>`).join('')}</div>
-      <div class="hintbox">列出課表裡用過的 ${rows.length} 個動作，其中 ${withRec} 個已有紀錄。最大重量取打勾完成的正式組（不含熱身組），點任一動作可以手動設定。</div>`
+      </button>`).join('');
+  return `
+  <div class="sect">
+    <div class="secth"><span class="lbl">最大重量</span><span class="rule"></span></div>
+    ${rows.length?groups.map(({p,list})=>{
+        const top=list.find(r=>r.b.w), n=list.filter(r=>r.b.w).length;
+        return `<details class="bhist mxg" data-mg="${p}" ${maxOpen.has(p)?'open':''} style="margin-top:8px">
+        <summary><b><i class="cdot" style="background:${PARTS[p].c}"></i>${PARTS[p].n}</b><span class="hs">${list.length} 個動作 · ${n} 個有紀錄${top?` · 最重 ${dispW(top.b.w)} ${u()}`:''}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="maxlist">${rowHTML(list)}</div>
+      </details>`;}).join('')+`
+      <div class="hintbox">依部位分類，點部位展開看各動作的最大重量。共 ${rows.length} 個動作，其中 ${withRec} 個已有紀錄。最大重量取打勾完成的正式組（不含熱身組），點任一動作可以手動設定。</div>`
     :`<div class="hintbox" style="margin-top:0">還沒有用過任何動作。排好課表、練完打勾後，這裡就會列出每個動作的最大重量。</div>`}
   </div>`;
 }
@@ -2246,6 +2254,7 @@ function wireBodySect(){
     toast('已刪除 '+d,{label:'復原',run:()=>{ S.body.push(gone); save(); openSettings(); }});
   });
   body.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>openIntro(b.dataset.mx));
+  body.querySelectorAll('[data-mg]').forEach(d=>d.ontoggle=()=>{ d.open?maxOpen.add(d.dataset.mg):maxOpen.delete(d.dataset.mg); });
 }
 
 function openSettings(){
@@ -2280,10 +2289,6 @@ function openSettings(){
     </div>
     <input type="file" id="impInput" accept="application/json,.json" hidden>
     <div id="ioBox"></div>
-  </div>
-  <div class="sect">
-    <div class="secth"><span class="lbl">危險操作</span><span class="rule"></span></div>
-    <button class="btn dgr" id="wipe">清除全部資料</button>
   </div>`;
   openSheet('身體紀錄與設定', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
     $('setClose').onclick=closeSheet;
@@ -2311,11 +2316,6 @@ function openSettings(){
       io.innerHTML=`<textarea class="backup" id="ta" placeholder="把備份文字貼在這裡…"></textarea>
         <div class="restrow" style="margin-top:8px"><button class="btn pri" id="doImp">還原</button></div>`;
       $('doImp').onclick=()=>applyBackup($('ta').value);
-    };
-    $('wipe').onclick=()=>{
-      if(!confirm('這會刪除全部課表、紀錄與範本，且無法復原。確定嗎？')) return;
-      try{ localStorage.removeItem(KEY); localStorage.removeItem(BAK); }catch(_){}
-      Store.write(KEY,''); load(); closeSheet(); renderAll(); toast('已清除全部資料');
     };
   });
 }
