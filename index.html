@@ -98,6 +98,28 @@ button{background:none;border:0;cursor:pointer;padding:0}
 .tbrow{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
 .month{font-size:17px;font-weight:600;letter-spacing:.01em}
 .month small{color:var(--text3);font-weight:500;font-size:12px;margin-left:6px;letter-spacing:.06em}
+#monthLbl{cursor:pointer;border-radius:9px;padding:3px 8px;margin-left:-8px;display:flex;align-items:center;gap:2px;user-select:none}
+#monthLbl:hover{background:var(--raised)}
+#monthLbl .cv{color:var(--text3);margin-left:4px;flex:none}
+/* ── 月曆 ── */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calnav .cm{font-size:16px;font-weight:600}
+.calwd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.calwd span{text-align:center;font-size:10.5px;color:var(--text3);letter-spacing:.06em;padding:2px 0}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cday{position:relative;min-height:58px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 5px;text-align:center}
+.cday:hover{border-color:var(--line2)}
+.cday.out{opacity:.35}
+.cday .cn{font-size:14px;font-weight:600;line-height:1}
+.cday.today .cn{color:var(--accent)}
+.cday.sel{border-color:var(--accent)}
+.cday .cdots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.cday .cdots i{width:6px;height:6px;border-radius:99px}
+.cday .cc{font-size:9.5px;color:var(--text3);line-height:1}
+.cday.full .cc{color:var(--ok)}
+.cday .g .t,.row .g>.t,.row .g>.s{display:block}
+.calsec{font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.08em;margin:16px 0 8px}
 .tbspace{flex:1}
 .iconbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;color:var(--text2);border:1px solid transparent}
 .iconbtn:hover{background:var(--raised);color:var(--text)}
@@ -329,6 +351,56 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
 .toast .tact{flex:none;color:var(--accent);font-weight:700;font-size:13px;padding:3px 4px;border-radius:6px}
 .toast .tact:hover{background:var(--accentDim)}
 
+
+/* ── 身體紀錄 / 最大重量 ─────────────────────────────── */
+.bchart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
+.bchart svg{width:100%;height:auto;display:block}
+.bchart .gl{stroke:var(--line);stroke-width:1}
+.bchart .ax{font-size:9px;fill:var(--text3);font-family:ui-monospace,Menlo,monospace}
+.bchart .ln{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.bchart .pt{fill:var(--bg2);stroke:var(--accent);stroke-width:2}
+.bchart .pt.last{fill:var(--accent)}
+.bchart .vl{font-size:10.5px;font-weight:700;fill:var(--accent);font-family:ui-monospace,Menlo,monospace}
+.bchart .nodata{font-size:12px;color:var(--text3);text-align:center;padding:26px 8px;line-height:1.7}
+.btabs{display:flex;gap:6px;margin-bottom:8px}
+.bodybox{display:grid;grid-template-columns:118px 1fr;gap:12px;margin-top:10px;align-items:center}
+.bodyfig{background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:8px 6px;display:grid;place-items:center}
+.bodyfig svg{width:100%;height:auto;max-height:200px;display:block}
+.bodyfig .sil{fill:var(--fig);stroke:var(--figLine);stroke-width:1.4}
+.bodyfig .mk{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 3;fill:none}
+.bodyfig .mkd{fill:var(--accent)}
+.bstats{display:flex;flex-direction:column;gap:8px}
+.bstat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px 10px}
+.bstat .k{font-size:10px;letter-spacing:.12em;color:var(--text3)}
+.bstat .v{font-size:23px;font-weight:700;line-height:1.2}
+.bstat .v em{font-style:normal;font-size:11px;font-weight:500;color:var(--text3);margin-left:3px}
+.bstat .d{font-size:11px;color:var(--text3);margin-top:1px}
+.bstat .d b{font-weight:700;color:var(--text2)}
+.bform{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;margin-top:10px}
+.bform .fld input{text-align:right;padding-right:30px}
+.bform input[type=date]{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:7px 6px;font-size:13px}
+.bform input[type=date]:focus{border-color:var(--accent);outline:none}
+.bhist{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.bhist>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;font-size:13px;color:var(--text);-webkit-tap-highlight-color:transparent;user-select:none}
+.bhist>summary::-webkit-details-marker{display:none}
+.bhist>summary .hs{margin-left:auto;color:var(--text3);font-size:12px}
+.bhist>summary svg{flex:none;color:var(--text3);transition:transform .2s}
+.bhist[open]>summary svg{transform:rotate(180deg)}
+.bhist .blist{margin-top:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:252px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.blist{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.blist .br{display:flex;align-items:center;gap:10px;background:var(--surface);padding:7px 8px 7px 12px;font-size:13px}
+.blist .br .dt{color:var(--text3);font-size:12px;width:78px;flex:none}
+.blist .br .vv{flex:1;color:var(--text2)}
+.blist .br .vv b{color:var(--text);font-weight:600}
+.maxlist{display:flex;flex-direction:column;gap:6px}
+.maxr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-align:left;width:100%}
+.maxr:hover{border-color:var(--line2)}
+.maxr .n{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.maxr .m{font-size:11px;color:var(--text3);margin-top:2px}
+.maxr .w{font-size:18px;font-weight:700;text-align:right;line-height:1.15}
+.maxr .w em{font-style:normal;font-size:10.5px;color:var(--text3);font-weight:500;margin-left:2px}
+.maxr .w.none{font-size:12px;color:var(--text3);font-weight:500}
+.maxr .e{font-size:10.5px;color:var(--text3);text-align:right}
 @media (max-width:360px){
   .dayttl{font-size:23px}
   .setrow{grid-template-columns:22px 1fr 10px 1fr 34px 22px;gap:4px}
@@ -346,12 +418,12 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
       <button id="warnAct">備份</button>
     </div>
     <div class="tbrow">
-      <div class="month serif" id="monthLbl"></div>
+      <div class="month serif" id="monthLbl" role="button" tabindex="0" aria-label="打開月曆"></div>
       <div class="tbspace"></div>
       <button class="todaybtn" id="btnToday" hidden>回到今天</button>
       <button class="iconbtn" id="btnPrev" aria-label="上一週"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button class="iconbtn" id="btnNext" aria-label="下一週"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-      <button class="iconbtn" id="btnSettings" aria-label="設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></button>
+      <button class="iconbtn" id="btnSettings" aria-label="身體紀錄與設定"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M5 9.5c2.3.7 4.6 1 7 1s4.7-.3 7-1"/><path d="M12 10.5v4.5M9 21l1.6-6h2.8L15 21"/></svg></button>
     </div>
     <div class="week" id="week"></div>
   </header>
@@ -1179,13 +1251,14 @@ function load(){
   let s=parseState(Store.read(KEY));
   if(!s){ const b=parseState(Store.read(BAK)); if(b){ s=b; recovered=true; } }
   if(!s){
-    S={version:1, settings:{unit:'kg'}, days:{}, templates:TPL_SEED.map(mkTemplate), custom:[], manualMax:{}, bakAt:0};
+    S={version:1, settings:{unit:'kg'}, days:{}, templates:TPL_SEED.map(mkTemplate), custom:[], manualMax:{}, body:[], bakAt:0};
     S.days[iso(new Date())]={entries:S.templates[0].entries.map(cloneEntry)};
     save();
   } else {
     S=s;
     S.settings=S.settings||{unit:'kg'};
     S.days=S.days||{}; S.templates=S.templates||[]; S.custom=S.custom||[]; S.manualMax=S.manualMax||{};
+    S.body=Array.isArray(S.body)?S.body.filter(b=>b&&b.d&&(b.w>0||b.f>0)):[];
     // 舊版把手動最大重量存成單一數字，補上次數欄位（數字視為 1RM）
     for(const k in S.manualMax){
       const v=S.manualMax[k];
@@ -1287,7 +1360,7 @@ function weekStart(k){ const d=parseISO(k); return addDays(d,-((d.getDay()+6)%7)
 function renderWeek(){
   const ws=weekStart(weekAnchor), today=iso(new Date());
   const mid=addDays(ws,3);
-  $('monthLbl').innerHTML=`${mid.getFullYear()} 年 ${mid.getMonth()+1} 月<small>第 ${Math.ceil((mid.getDate())/7)} 週</small>`;
+  $('monthLbl').innerHTML=`${mid.getFullYear()} 年 ${mid.getMonth()+1} 月<small>第 ${Math.ceil((mid.getDate())/7)} 週</small><svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`;
   $('btnToday').hidden=(sel===today);
   const box=$('week'); box.innerHTML='';
   for(let i=0;i<7;i++){
@@ -1820,18 +1893,34 @@ function addToDay(ids){
   save(); renderAll(); toast(`已加入 ${ids.length} 個動作`);
 }
 function addCustomExercise(){
-  const n=prompt('動作名稱'); if(!n) return;
-  const partKeys=Object.keys(PARTS);
-  const pi=prompt(`部位（輸入編號）\n${partKeys.map((k,i)=>`${i+1}. ${PARTS[k].n}`).join('\n')}`,'1');
-  const part=partKeys[(parseInt(pi,10)||1)-1]||'chest';
-  const eqKeys=Object.keys(EQ);
-  const ei=prompt(`器材（輸入編號）\n${eqKeys.map((k,i)=>`${i+1}. ${EQ[k]}`).join('\n')}`,'1');
-  const eq=eqKeys[(parseInt(ei,10)||1)-1]||'barbell';
-  const e={id:'c_'+uid(), n, en:'', part, eq, pri:[], sec:[], force:'自訂',
-    fn:'自訂動作，尚未填寫發力說明。', cues:['依你自己的動作標準執行'], bad:['注意不要用代償姿勢完成'],
-    br:'發力時吐氣，回位時吸氣', f:{v:'front',p:P({}),eq:[],ar:[]}, d:[3,10,90], custom:true};
-  DB.push(e); BYID[e.id]=e; S.custom.push(e); save();
-  toast('已新增到動作庫'); drawLib();
+  // 不用 prompt()：預覽環境會擋掉跳出視窗，按了像沒反應 → 改成表單
+  let cp=Object.keys(PARTS)[0], ce=Object.keys(EQ)[0];
+  const pills=(obj,lab,cur,attr)=>Object.entries(obj).map(([k,v])=>`<button class="pill${k===cur?' on':''}" ${attr}="${k}">${lab(v)}</button>`).join('');
+  openSheet('新增自訂動作', `<input class="search" id="cxName" placeholder="動作名稱，例如：史密斯深蹲" autocomplete="off">
+    <div style="margin:14px 0 6px;font-size:12.5px;font-weight:700;color:var(--text2)">部位</div>
+    <div class="filters" id="cxParts" style="flex-wrap:wrap">${pills(PARTS,v=>v.n,cp,'data-p')}</div>
+    <div style="margin:14px 0 6px;font-size:12.5px;font-weight:700;color:var(--text2)">器材</div>
+    <div class="filters" id="cxEqs" style="flex-wrap:wrap">${pills(EQ,v=>v,ce,'data-e')}</div>`,
+    `<button class="btn gho" id="cxBack">返回動作庫</button><button class="btn pri" id="cxSave">新增</button>`, ()=>{
+    const inp=$('cxName'); inp.focus();
+    $('cxParts').onclick=ev=>{ const b=ev.target.closest('[data-p]'); if(!b) return; cp=b.dataset.p;
+      $('cxParts').querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); };
+    $('cxEqs').onclick=ev=>{ const b=ev.target.closest('[data-e]'); if(!b) return; ce=b.dataset.e;
+      $('cxEqs').querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); };
+    const doSave=()=>{
+      const n=inp.value.trim(); if(!n){ toast('請填入動作名稱'); inp.focus(); return; }
+      const e={id:'c_'+uid(), n, en:'', part:cp, eq:ce, pri:[], sec:[], force:'自訂',
+        fn:'自訂動作，尚未填寫發力說明。', cues:['依你自己的動作標準執行'], bad:['注意不要用代償姿勢完成'],
+        br:'發力時吐氣，回位時吸氣', f:{v:'front',p:P({}),eq:[],ar:[]}, d:[3,10,90], custom:true};
+      DB.push(e); BYID[e.id]=e; S.custom.push(e); save();
+      openLibrary(); libSel.add(e.id); libQ=n.toLowerCase(); $('libQ').value=n; drawLib();
+      const add=$('libAdd'); if(add){ add.disabled=false; add.textContent='加入 1 個動作'; }
+      toast('已新增，已幫你勾選，按「加入」即可');
+    };
+    $('cxSave').onclick=doSave;
+    inp.onkeydown=ev=>{ if(ev.key==='Enter') doSave(); };
+    $('cxBack').onclick=openLibrary;
+  });
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1864,14 +1953,98 @@ function openTemplates(){
     });
   });
 }
+/* ── 月曆：一次看整個月的課表，點日期可查看或直接套用範本 ── */
+function dayParts(k){
+  const dd=dayOf(k);
+  return [...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(p=>p&&PARTS[p]))];
+}
+function openMonth(k){
+  const base=parseISO(k||sel), y=base.getFullYear(), m=base.getMonth();
+  const first=new Date(y,m,1), start=addDays(first,-((first.getDay()+6)%7));
+  const dim=new Date(y,m+1,0).getDate(), rows=Math.ceil((((first.getDay()+6)%7)+dim)/7);
+  const today=iso(new Date());
+  let cells='';
+  for(let i=0;i<rows*7;i++){
+    const d=addDays(start,i), dk=iso(d), dd=dayOf(dk);
+    const total=dd.entries.reduce((a,e)=>a+e.sets.length,0);
+    const done=dd.entries.reduce((a,e)=>a+e.sets.filter(s=>s.ok).length,0);
+    const parts=dayParts(dk);
+    const dots=parts.slice(0,4).map(p=>`<i style="background:${PARTS[p].c}"></i>`).join('');
+    cells+=`<button class="cday${d.getMonth()!==m?' out':''}${dk===today?' today':''}${dk===sel?' sel':''}${total&&done===total?' full':''}" data-k="${dk}">
+      <span class="cn num">${d.getDate()}</span>
+      <span class="cdots">${dots}</span>
+      ${dd.entries.length?`<span class="cc num">${dd.entries.length} 動作</span>`:''}
+    </button>`;
+  }
+  const html=`<div class="calnav">
+      <button class="iconbtn" id="calPrev" aria-label="上個月"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="cm serif">${y} 年 ${m+1} 月</span>
+      <button class="iconbtn" id="calNext" aria-label="下個月"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div class="calwd">${['一','二','三','四','五','六','日'].map(w=>`<span>${w}</span>`).join('')}</div>
+    <div class="calgrid">${cells}</div>
+    <div class="hintbox">點任一天可以看那天的課表，或直接替那天套用範本。色點代表當天練的部位，數字變綠代表全部完成。</div>`;
+  openSheet('月曆', html, `<button class="btn pri" id="calClose" style="flex:1">關閉</button>`, ()=>{
+    $('calClose').onclick=closeSheet;
+    $('calPrev').onclick=()=>openMonth(iso(new Date(y,m-1,1)));
+    $('calNext').onclick=()=>openMonth(iso(new Date(y,m+1,1)));
+    $('sheetBody').querySelectorAll('.cday').forEach(b=>{ b.onclick=()=>openCalDay(b.dataset.k); });
+  });
+}
+function openCalDay(k){
+  const d=parseISO(k), dd=dayOf(k);
+  const list=dd.entries.length
+    ? `<div class="rows">${dd.entries.map(en=>{
+        const e=BYID[en.ex]; const c=e&&PARTS[e.part]?PARTS[e.part].c:'var(--line2)';
+        const ok=en.sets.filter(s=>s.ok).length;
+        return `<div class="row" style="cursor:default"><span class="swatch" style="background:${c}"></span>
+          <span class="g"><span class="t">${e?e.n:'?'}</span><span class="s">${en.sets.length} 組 · 已完成 ${ok}</span></span></div>`;
+      }).join('')}</div>`
+    : `<div class="nores" style="padding:14px 0">這天還沒有課表</div>`;
+  const tpls=S.templates.length
+    ? `<div class="rows">${S.templates.map(t=>`<button class="row" data-t="${t.id}">
+        <span class="swatch" style="background:${t.accent||'var(--accent)'}"></span>
+        <span class="g"><span class="t">${t.name}</span><span class="s">${t.entries.length} 個動作 · ${t.entries.map(en=>BYID[en.ex]?BYID[en.ex].n:'?').join('、')}</span></span>
+        <span class="act" style="color:var(--accent);font-size:12px;font-weight:700">套用</span>
+      </button>`).join('')}</div>`
+    : `<div class="nores" style="padding:14px 0">還沒有範本</div>`;
+  const html=`<div class="calsec">這天的課表</div>${list}
+    <div class="calsec">套用範本到這天</div>${tpls}
+    <div class="hintbox">範本會<b>附加</b>到這天既有課表的後面，不會覆蓋。</div>`;
+  openSheet(`${d.getMonth()+1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`, html,
+    `<button class="btn" id="calBack">← 回月曆</button><button class="btn pri" id="calGo">前往這天</button>`, ()=>{
+    $('calBack').onclick=()=>openMonth(k);
+    $('calGo').onclick=()=>{ sel=k; weekAnchor=k; closeSheet(); renderAll(); window.scrollTo(0,0); };
+    $('sheetBody').querySelectorAll('[data-t]').forEach(r=>{
+      r.onclick=()=>{
+        const t=S.templates.find(x=>x.id===r.dataset.t); if(!t) return;
+        const day=ensureDay(k);
+        t.entries.forEach(en=>day.entries.push(cloneEntry(en)));
+        save(); renderAll(); toast(`已把「${t.name}」排進 ${d.getMonth()+1}/${d.getDate()}`);
+        openMonth(k);
+      };
+    });
+  });
+}
 function saveAsTemplate(){
   const dd=dayOf(sel);
   if(!dd.entries.length){ toast('這天沒有課表'); return; }
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
   const def=parts.map(p=>PARTS[p].n).join('') + '日';
-  const name=prompt('範本名稱',def); if(!name) return;
-  S.templates.push({id:uid(), name, accent:PARTS[parts[0]]?PARTS[parts[0]].c:'#E5A44C', entries:dd.entries.map(cloneEntry)});
-  save(); toast('已存成範本');
+  // 不用 prompt()：預覽環境會擋掉跳出視窗，按了像沒反應
+  openSheet('存成範本', `<input class="search" id="tplName" placeholder="範本名稱" autocomplete="off">
+    <div class="hintbox">會存下 ${dd.entries.length} 個動作與目前的組數設定。</div>`,
+    `<button class="btn gho" id="tplCancel">取消</button><button class="btn pri" id="tplSave">儲存</button>`, ()=>{
+    const inp=$('tplName'); inp.value=def; inp.focus(); inp.select();
+    const doSave=()=>{
+      const name=inp.value.trim(); if(!name){ toast('請填入範本名稱'); return; }
+      S.templates.push({id:uid(), name, accent:PARTS[parts[0]]?PARTS[parts[0]].c:'#E5A44C', entries:dd.entries.map(cloneEntry)});
+      save(); closeSheet(); toast('已存成範本');
+    };
+    $('tplSave').onclick=doSave;
+    inp.onkeydown=ev=>{ if(ev.key==='Enter') doSave(); };
+    $('tplCancel').onclick=closeSheet;
+  });
 }
 function openCopy(){
   const keys=Object.keys(S.days).filter(k=>k!==sel&&S.days[k].entries.length).sort().reverse().slice(0,14);
@@ -1896,9 +2069,13 @@ function openCopy(){
 }
 function clearDay(){
   const dd=dayOf(sel);
-  if(!dd.entries.length) return;
-  if(!confirm(`確定要清空 ${sel} 的全部 ${dd.entries.length} 個動作？`)) return;
-  delete S.days[sel]; save(); renderAll(); toast('已清空');
+  if(!dd.entries.length){ toast('這天沒有課表'); return; }
+  // 不用 confirm()：預覽環境會擋掉，改成直接清空＋可復原
+  const day=sel, before=JSON.parse(JSON.stringify(S.days[day]));
+  delete S.days[day]; save(); renderAll();
+  toast(`已清空 ${before.entries.length} 個動作`,{label:'復原',run:()=>{
+    S.days[day]=before; save(); renderAll(); toast('已復原');
+  }});
 }
 
 let dlAvail=null;
@@ -1932,10 +2109,149 @@ function applyBackup(text){
   Store.write(KEY,JSON.stringify(o));
   load(); closeSheet(); renderAll(); updateWarn(); toast('已還原備份');
 }
+/* ═══════════════════════════════════════════════════════
+   9b. 身體紀錄（體重／體脂趨勢）與最大重量總覽
+   S.body = [{d:'YYYY-MM-DD', w:kg|null, f:%|null}]，同一天只留一筆
+   ═══════════════════════════════════════════════════════ */
+let bodyView='w', bodyDate='', bodyHistOpen=false;
+function bodySorted(){ return (S.body||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); }
+function lastOf(key){ const l=bodySorted().filter(b=>b[key]>0); return l.length?l[l.length-1]:null; }
+function firstOf(key){ const l=bodySorted().filter(b=>b[key]>0); return l.length?l[0]:null; }
+
+function bodyChartSVG(key){
+  const pts=bodySorted().filter(b=>b[key]>0).map(b=>({d:b.d,t:parseISO(b.d).getTime(),v:key==='w'?toU(b.w):b.f}));
+  if(pts.length<2){
+    return `<div class="nodata">${pts.length?'目前只有 1 天的紀錄，要 2 個不同日期才畫得出趨勢線':'還沒有紀錄'}<br>${pts.length?'同一天記好幾次只會保留最後一筆，請在下方把日期改成別天再按「記錄」':`在下方輸入${key==='w'?'體重':'體脂'}後按「記錄」`}</div>`;
+  }
+  const W=320,H=150,L=34,R=12,T=14,B=22;
+  let lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v));
+  const pad=Math.max((hi-lo)*0.18, key==='w'?1:0.5); lo-=pad; hi+=pad;
+  const t0=pts[0].t, t1=pts[pts.length-1].t, span=Math.max(t1-t0,1);
+  const X=t=>L+(W-L-R)*((t-t0)/span), Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g='';
+  for(let i=0;i<=3;i++){
+    const v=lo+(hi-lo)*i/3, y=Y(v);
+    g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-5}" y="${y+3}" text-anchor="end">${fmt(v,true)}</text>`;
+  }
+  const md=s=>{const d=parseISO(s);return `${d.getMonth()+1}/${d.getDate()}`;};
+  g+=`<text class="ax" x="${L}" y="${H-6}">${md(pts[0].d)}</text><text class="ax" x="${W-R}" y="${H-6}" text-anchor="end">${md(pts[pts.length-1].d)}</text>`;
+  const line=pts.map((p,i)=>`${i?'L':'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+  const area=`${line} L${X(t1).toFixed(1)},${H-B} L${L},${H-B} Z`;
+  const dots=pts.map((p,i)=>`<circle class="pt ${i===pts.length-1?'last':''}" cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${pts.length>30?2:3.2}"/>`).join('');
+  const lp=pts[pts.length-1], lx=X(lp.t), ly=Y(lp.v);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${key==='w'?'體重':'體脂'}趨勢">
+    <defs><linearGradient id="bgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${g}<path d="${area}" fill="url(#bgrad)"/><path class="ln" d="${line}"/>${dots}
+    <text class="vl" x="${Math.min(lx,W-R)}" y="${Math.max(ly-8,10)}" text-anchor="end">${fmt(lp.v,true)}</text>
+  </svg>`;
+}
+
+function bodyFigSVG(f){
+  // 腰圍隨體脂微調，只是示意，不代表真實體型
+  const k=f>0?Math.max(-4,Math.min(8,(f-18)*0.45)):0;
+  const wl=36-k, wr=64+k;
+  return `<svg viewBox="0 0 100 210" aria-hidden="true">
+    <circle class="sil" cx="50" cy="19" r="12.5"/>
+    <path class="sil" d="M44 33 L56 33 L58 39 Q70 40 72 46 L72 60 Q${wr+2} 78 ${wr} 96 Q67 104 66 114 L63 197 Q58 202 53 197 L51 128 L49 128 L47 197 Q42 202 37 197 L34 114 Q33 104 ${wl} 96 Q${wl-2} 78 28 60 L28 46 Q30 40 42 39 Z"/>
+    <path class="sil" d="M27 47 Q20 49 19 58 L14 101 Q14 107 19 106 L26 70 Z"/>
+    <path class="sil" d="M73 47 Q80 49 81 58 L86 101 Q86 107 81 106 L74 70 Z"/>
+    <path class="mk" d="M60 56h28"/><circle class="mkd" cx="58" cy="56" r="2.6"/>
+    <path class="mk" d="M${wr-4} 92h${92-wr}"/><circle class="mkd" cx="${wr-6}" cy="92" r="2.6"/>
+    <text x="96" y="53" text-anchor="end" style="font-size:8px;fill:var(--accent);font-weight:700">重</text>
+    <text x="96" y="89" text-anchor="end" style="font-size:8px;fill:var(--accent);font-weight:700">脂</text>
+  </svg>`;
+}
+
+function bodySectHTML(){
+  const lw=lastOf('w'), lf=lastOf('f'), fw=firstOf('w'), ff=firstOf('f');
+  const dl=(a,b,unit,isW)=>{
+    if(!a||!b||a.d===b.d) return '';
+    const d=isW?toU(a.w)-toU(b.w):a.f-b.f;
+    if(Math.abs(d)<0.05) return `<div class="d">與 ${b.d.slice(5).replace('-','/')} 相比 <b>持平</b></div>`;
+    return `<div class="d">與 ${b.d.slice(5).replace('-','/')} 相比 <b>${d>0?'▲':'▼'} ${fmt(Math.abs(d),true)}</b> ${unit}</div>`;
+  };
+  const rec=bodySorted().reverse();
+  return `
+  <div class="sect">
+    <div class="secth"><span class="lbl">身體紀錄</span><span class="rule"></span></div>
+    <div class="btabs">
+      <button class="pill ${bodyView==='w'?'on':''}" data-bv="w">體重</button>
+      <button class="pill ${bodyView==='f'?'on':''}" data-bv="f">體脂</button>
+    </div>
+    <div class="bchart">${bodyChartSVG(bodyView)}</div>
+    <div class="bodybox">
+      <div class="bodyfig">${bodyFigSVG(lf?lf.f:0)}</div>
+      <div class="bstats">
+        <div class="bstat"><div class="k">目前體重</div><div class="v num">${lw?dispW(lw.w):'–'}<em>${u()}</em></div>${dl(lw,fw,u(),true)||(lw?`<div class="d">記錄於 ${lw.d.slice(5).replace('-','/')}</div>`:'<div class="d">尚未記錄</div>')}</div>
+        <div class="bstat"><div class="k">目前體脂</div><div class="v num">${lf?fmt(lf.f,true):'–'}<em>%</em></div>${dl(lf,ff,'%',false)||(lf?`<div class="d">記錄於 ${lf.d.slice(5).replace('-','/')}</div>`:'<div class="d">尚未記錄</div>')}</div>
+      </div>
+    </div>
+    <div class="bform">
+      <input type="date" id="bDate" value="${bodyDate||iso(new Date())}" max="${iso(new Date())}">
+      <label class="fld"><input type="number" inputmode="decimal" step="0.1" min="0" id="bW" placeholder="體重"><u>${u()}</u></label>
+      <label class="fld"><input type="number" inputmode="decimal" step="0.1" min="0" max="70" id="bF" placeholder="體脂"><u>%</u></label>
+    </div>
+    <button class="btn pri" id="bAdd" style="width:100%;margin-top:8px;padding:10px">記錄</button>
+    ${rec.length?`<details class="bhist" id="bHist" ${bodyHistOpen?'open':''}>
+      <summary><b>歷史紀錄</b><span class="hs">${rec.length} 筆 · 最新 ${rec[0].d.slice(5).replace('-','/')}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="blist">${rec.map(b=>`<div class="br"><span class="dt num">${b.d}</span><span class="vv">${b.w>0?`<b class="num">${dispW(b.w)}</b> ${u()}`:''}${b.w>0&&b.f>0?' · ':''}${b.f>0?`<b class="num">${fmt(b.f,true)}</b> %`:''}</span><button class="del" data-bdel="${b.d}" aria-label="刪除這筆" style="width:30px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>`).join('')}</div>
+    </details>`:''}
+    <div class="hintbox">同一天再記一次會覆蓋那天的數值；只填體重或只填體脂都可以。</div>
+  </div>`;
+}
+
+function maxSectHTML(){
+  const used=new Set();
+  for(const k in S.days) for(const en of S.days[k].entries) if(BYID[en.ex]) used.add(en.ex);
+  for(const id in S.manualMax) if(BYID[id]) used.add(id);
+  const order=Object.keys(PARTS);
+  const rows=[...used].map(id=>({id,e:BYID[id],b:bestOf(id)}))
+    .sort((a,b)=>(order.indexOf(a.e.part)-order.indexOf(b.e.part))||((b.b.w||0)-(a.b.w||0)));
+  const withRec=rows.filter(r=>r.b.w).length;
+  return `
+  <div class="sect">
+    <div class="secth"><span class="lbl">最大重量</span><span class="rule"></span></div>
+    ${rows.length?`<div class="maxlist">${rows.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
+        <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
+        <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
+        <span>${b.w?`<div class="w num">${dispW(b.w)}<em>${u()}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
+      </button>`).join('')}</div>
+      <div class="hintbox">列出課表裡用過的 ${rows.length} 個動作，其中 ${withRec} 個已有紀錄。最大重量取打勾完成的正式組（不含熱身組），點任一動作可以手動設定。</div>`
+    :`<div class="hintbox" style="margin-top:0">還沒有用過任何動作。排好課表、練完打勾後，這裡就會列出每個動作的最大重量。</div>`}
+  </div>`;
+}
+
+function wireBodySect(){
+  const body=$('sheetBody');
+  const bh=$('bHist'); if(bh) bh.ontoggle=()=>{ bodyHistOpen=bh.open; };
+  body.querySelectorAll('[data-bv]').forEach(p=>p.onclick=()=>{ bodyView=p.dataset.bv; openSettings(); });
+  $('bAdd').onclick=()=>{
+    const d=$('bDate').value, wv=parseFloat($('bW').value), fv=parseFloat($('bF').value);
+    if(!d){ toast('請選日期'); return; }
+    const hasW=isFinite(wv)&&wv>0, hasF=isFinite(fv)&&fv>0;
+    if(!hasW&&!hasF){ toast('請輸入體重或體脂'); return; }
+    if(hasF&&fv>70){ toast('體脂數值看起來不對'); return; }
+    const old=S.body.find(b=>b.d===d);
+    const rec=old||{d,w:null,f:null};
+    if(hasW) rec.w=toKg(wv);
+    if(hasF) rec.f=Math.round(fv*10)/10;
+    if(!old) S.body.push(rec);
+    bodyDate=d;
+    save(); openSettings(); toast(old?`${d.slice(5).replace('-','/')} 已有紀錄，已覆蓋（同一天只留一筆）`:'已記錄');
+  };
+  body.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{
+    const d=b.dataset.bdel, i=S.body.findIndex(x=>x.d===d); if(i<0) return;
+    const gone=S.body.splice(i,1)[0];
+    save(); openSettings();
+    toast('已刪除 '+d,{label:'復原',run:()=>{ S.body.push(gone); save(); openSettings(); }});
+  });
+  body.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>openIntro(b.dataset.mx));
+}
+
 function openSettings(){
   const total=Object.keys(S.days).length;
   const logged=Object.values(S.days).reduce((a,d)=>a+d.entries.reduce((b,e)=>b+e.sets.filter(s=>s.ok).length,0),0);
-  const html=`
+  const html=bodySectHTML()+maxSectHTML()+`
   <div class="sect">
     <div class="secth"><span class="lbl">重量單位</span><span class="rule"></span></div>
     <div class="restrow">
@@ -1969,8 +2285,9 @@ function openSettings(){
     <div class="secth"><span class="lbl">危險操作</span><span class="rule"></span></div>
     <button class="btn dgr" id="wipe">清除全部資料</button>
   </div>`;
-  openSheet('設定', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
+  openSheet('身體紀錄與設定', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
     $('setClose').onclick=closeSheet;
+    wireBodySect();
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
     });
@@ -2016,6 +2333,8 @@ $('btnSettings').onclick=openSettings;
 $('btnPrev').onclick=()=>{ weekAnchor=iso(addDays(parseISO(weekAnchor),-7)); sel=iso(addDays(parseISO(sel),-7)); renderAll(); };
 $('btnNext').onclick=()=>{ weekAnchor=iso(addDays(parseISO(weekAnchor),7)); sel=iso(addDays(parseISO(sel),7)); renderAll(); };
 $('btnToday').onclick=()=>{ sel=iso(new Date()); weekAnchor=sel; renderAll(); };
+$('monthLbl').onclick=()=>openMonth(iso(addDays(weekStart(weekAnchor),3)));
+$('monthLbl').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openMonth(iso(addDays(weekStart(weekAnchor),3))); } };
 
 function shiftDay(n){
   sel=iso(addDays(parseISO(sel),n));
