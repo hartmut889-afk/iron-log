@@ -1189,6 +1189,9 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
    有存、隔天打開全空。這一層負責問清楚「到底能不能存」，並在不能存的時候
    讓 App 繼續可用但大聲說出來。 */
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
+/* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
+const FEEDBACK_URL='';
+const APP_VER='v8';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -2289,9 +2292,15 @@ function openSettings(){
     </div>
     <input type="file" id="impInput" accept="application/json,.json" hidden>
     <div id="ioBox"></div>
-  </div>`;
+  </div>`+(FEEDBACK_URL?`
+  <div class="sect" id="fbSect">
+    <div class="secth"><span class="lbl">意見回饋</span><span class="rule"></span></div>
+    <div class="hintbox" style="margin-top:0">用起來哪裡卡、想要什麼動作或功能，都歡迎告訴我。直接在這裡填，不用跳出 App。</div>
+    <button class="btn pri" id="fbOpen" style="width:100%;margin-top:10px;padding:10px">填寫回饋（約 1 分鐘）</button>
+  </div>`:'');
   openSheet('身體紀錄與設定', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
     $('setClose').onclick=closeSheet;
+    if($('fbOpen')) $('fbOpen').onclick=openFeedback;
     wireBodySect();
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
@@ -2318,6 +2327,106 @@ function openSettings(){
       $('doImp').onclick=()=>applyBackup($('ta').value);
     };
   });
+}
+
+/* ═══════════════════════════════════════════════════════
+   意見回饋：App 內填寫，送到作者的試算表（不經過 Google 表單頁面）
+   選項文字是固定常數；使用者打的字只透過 .value 讀寫，不塞進 innerHTML
+   ═══════════════════════════════════════════════════════ */
+const FB_Q=[
+  {k:'device',    t:'你主要用什麼裝置開鐵日誌？', req:true, opts:['iPhone','Android 手機','平板','電腦']},
+  {k:'installed', t:'有成功加到手機主畫面嗎？',   req:true, opts:['有，現在從主畫面打開','沒有，找不到「加入主畫面」的選項','沒有，覺得不需要','不知道可以這樣做']},
+  {k:'duration',  t:'你用了多久？', opts:['剛打開試試看','一週內','一週以上，練習時都會用']},
+  {k:'features',  t:'最常用（或最喜歡）的功能？可複選', multi:true,
+    opts:['課表＋打勾記錄組數','配重建議','動作插畫與說明','整月月曆','身體紀錄（體重／體脂）','最大重量總表','課表範本']},
+  {k:'score',     t:'整體來說，你覺得好用嗎？', hint:'1＝不好用　5＝非常好用', opts:['1','2','3','4','5']},
+  {k:'recommend', t:'會推薦給一起健身的朋友嗎？', opts:['會','可能','不會']},
+  {k:'problem',   t:'有遇到什麼問題或 bug 嗎？', text:'area', ph:'例如：哪個按鈕沒反應、資料不見、畫面跑版。寫下手機型號和步驟會很有幫助。'},
+  {k:'wish',      t:'最希望新增的功能或動作是？', text:'area', ph:'想到什麼都可以寫'},
+  {k:'contact',   t:'聯絡方式（選填）', text:'line', ph:'想收到更新通知再填，例如 Email 或 IG 帳號'}
+];
+let fbDraft={features:[]};
+
+function fbMode(){
+  const ua=navigator.userAgent||'';
+  if(/FBAN|FBAV|FB_IAB/.test(ua)) return 'Facebook 內建瀏覽器';
+  if(/\bLine\//.test(ua)) return 'LINE 內建瀏覽器';
+  if(/Instagram/.test(ua)) return 'Instagram 內建瀏覽器';
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  return standalone?'主畫面':'瀏覽器';
+}
+
+function openFeedback(){
+  const lab='margin:16px 0 7px;font-size:13px;font-weight:700;color:var(--text)';
+  const html=`<div class="hintbox" style="margin-top:0">會一併送出 App 版本與瀏覽器類型，方便找問題；<b>不會</b>送出任何訓練或身體紀錄。標「必填」的只有前兩題。</div>
+    ${FB_Q.map(q=>`<div class="fbq" data-q="${q.k}">
+      <div style="${lab}">${q.t}${q.req?' <span style="font-size:11px;font-weight:700;color:var(--accent);margin-left:4px">必填</span>':''}${q.hint?`<span style="display:block;font-size:11.5px;font-weight:500;color:var(--text3);margin-top:3px">${q.hint}</span>`:''}</div>
+      ${q.text
+        ? (q.text==='area'
+            ? `<textarea class="search" data-t="${q.k}" rows="3" placeholder="${q.ph||''}" style="resize:vertical;min-height:78px;font-family:inherit;line-height:1.6"></textarea>`
+            : `<input class="search" data-t="${q.k}" placeholder="${q.ph||''}" autocomplete="off">`)
+        : `<div class="restrow">${q.opts.map((o,i)=>`<button class="pill" data-o="${i}">${o}</button>`).join('')}</div>`}
+    </div>`).join('')}
+    <input id="fbHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <div id="fbErr" class="hintbox" hidden style="border-color:var(--warnText);color:var(--warnText)"></div>`;
+  openSheet('意見回饋', html,
+    `<button class="btn gho" id="fbBack">返回</button><button class="btn pri" id="fbSend" style="flex:1">送出</button>`, ()=>{
+    const body=$('sheetBody');
+    const paint=q=>{
+      const box=body.querySelector(`[data-q="${q.k}"]`);
+      box.querySelectorAll('[data-o]').forEach(b=>{
+        const v=q.opts[+b.dataset.o];
+        b.classList.toggle('on', q.multi?fbDraft[q.k].includes(v):fbDraft[q.k]===v);
+      });
+    };
+    FB_Q.forEach(q=>{
+      const box=body.querySelector(`[data-q="${q.k}"]`);
+      if(q.text){
+        const inp=box.querySelector('[data-t]');
+        inp.value=fbDraft[q.k]||'';
+        inp.oninput=()=>{ fbDraft[q.k]=inp.value; };
+        return;
+      }
+      box.onclick=ev=>{
+        const b=ev.target.closest('[data-o]'); if(!b) return;
+        const v=q.opts[+b.dataset.o];
+        if(q.multi){ const a=fbDraft[q.k]; const i=a.indexOf(v); i<0?a.push(v):a.splice(i,1); }
+        else fbDraft[q.k]= fbDraft[q.k]===v ? undefined : v;
+        paint(q);
+      };
+      paint(q);
+    });
+    $('fbBack').onclick=openSettings;
+    $('fbSend').onclick=sendFeedback;
+  });
+}
+
+async function sendFeedback(){
+  const err=$('fbErr'), btn=$('fbSend');
+  const miss=FB_Q.filter(q=>q.req&&!fbDraft[q.k]);
+  if(miss.length){
+    err.hidden=false; err.textContent='請先回答標示「必填」的題目：'+miss.map(q=>q.t).join('、');
+    $('sheetBody').querySelector(`[data-q="${miss[0].k}"]`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  err.hidden=true;
+  const payload={...fbDraft, website:$('fbHp').value, ver:APP_VER, mode:fbMode(), ua:navigator.userAgent};
+  btn.disabled=true; btn.textContent='送出中…';
+  try{
+    // text/plain 是「簡單請求」，不會觸發 CORS 預檢；Apps Script 收得到原始 JSON 字串
+    const r=await fetch(FEEDBACK_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
+    let ok=r.ok;
+    try{ const j=await r.json(); if(j&&j.ok===false) ok=false; }catch(_){}
+    if(!ok) throw new Error('HTTP '+r.status);
+    fbDraft={features:[]};
+    closeSheet(); toast('已送出，謝謝你！');
+  }catch(_){
+    err.hidden=false;
+    err.textContent=navigator.onLine===false
+      ? '目前沒有網路，填的內容都還在，連上網路後再按一次「送出」。'
+      : '送出失敗，填的內容都還在，請稍後再按一次「送出」。';
+    btn.disabled=false; btn.textContent='再試一次';
+  }
 }
 
 /* ═══════════════════════════════════════════════════════
