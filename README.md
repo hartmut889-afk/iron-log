@@ -4,6 +4,15 @@
 
 **打開就能用：** https://hartmut889-afk.github.io/iron-log/
 
+<p>
+  <img src="screenshots/day.webp" width="200" alt="今天的課表：每個動作的組數、重量與完成進度">
+  <img src="screenshots/calendar.webp" width="200" alt="整月月曆：色點代表當天練的部位">
+  <img src="screenshots/exercise.webp" width="200" alt="動作說明：解剖透視插畫，目標肌群發亮">
+  <img src="screenshots/body.webp" width="200" alt="身體紀錄：體重與體脂趨勢圖">
+</p>
+
+<sub>課表 · 月曆 · 動作插畫 · 體重趨勢（截圖用的是示範資料）</sub>
+
 ## 它能做什麼
 
 - **一到日的課表**：週曆選日期，或在課表區左右滑動換日
@@ -23,18 +32,28 @@
 - 無痕視窗、或把頁面嵌在沙箱 iframe 裡 → 根本存不了。這種情況頁面頂端會出現紅色警告，**不會安靜地把資料吃掉**
 - 想搬家或備份：設定 → 匯出備份檔，換裝置後用「從檔案還原」
 
-程式每天第一次存檔時會自動留一份前一天的快照，主檔壞掉時會自動回復。
+程式最多每 10 分鐘會自動另存一份備份，主檔壞掉時會自動從備份回復。
 
 ## 加到手機主畫面
 
-- **iPhone**：Safari 開啟 → 分享 → 加入主畫面
-- **Android**：Chrome 開啟 → 選單 → 安裝應用程式
+**先確認你是用 Safari 或 Chrome 打開的。** 從 Facebook、LINE、Instagram 點連結，會開在它們的內建瀏覽器裡，
+那裡通常**沒有**「加入主畫面」的選項，資料也可能存不住。請先點右上角的「⋯」或「⋮」，選「在瀏覽器開啟」
+（LINE 也可以直接用 `https://hartmut889-afk.github.io/iron-log/?openExternalBrowser=1` 這個網址，會自動跳到外部瀏覽器）。
 
-加完之後會像一般 App 一樣全螢幕開啟。
+- **iPhone**：用 Safari 開啟 → 下方的「分享」按鈕 → 加入主畫面
+- **Android**：用 Chrome 開啟 → 右上角 ⋮ → 加到主畫面（或「安裝應用程式」）
+
+加完之後會像一般 App 一樣全螢幕開啟，之後都從主畫面的圖示進來，資料才會一直在同一個地方。
+
+## 意見回饋
+
+用起來哪裡卡、想要什麼動作或功能，歡迎填回饋表單（連結稍後補上）。
 
 ## 想自己改一份
 
-整個程式就是 `index.html` 一個檔案，沒有 build 步驟。Fork 之後改完推上 `main`，GitHub Actions 會自動部署到你自己的 Pages。
+整個程式就是 `index.html` 一個檔案，沒有 build 步驟。Fork 之後到 Settings → Pages 選「Deploy from a branch」、`main` / 根目錄，之後改完推上 `main` 就會自動更新。
+
+`screenshots/` 的截圖是用 Playwright 以 iPhone 14 尺寸、深色模式、示範資料拍的。
 
 動作資料在檔案裡的 `DB` 陣列。
 
