@@ -450,6 +450,141 @@ the machine frame with both hands for balance. The standing leg (nearest the mac
 planted on the floor. The other leg, with an ankle cuff attached to a low cable pulley behind it, is extended
 straight backward and lifted up behind the body to about hip height — clearly raised off the floor, kicked
 backward and up, not left hanging down. Target muscle: the glute of the kicking leg, fully contracted.`
+  },
+
+  // ── 機械／滑輪（第二批）──────────────────────────────
+  chestpress: {
+    file: 'chestpress.png',
+    what: 'a seated machine chest press at the end of the press',
+    detail: `Three-quarter side view. The athlete sits upright on a padded seat of a plate-loaded chest press machine,
+back flat against a tall upright backrest, feet flat on the floor. Two machine handles at chest height are pushed
+straight forward, arms almost fully extended in front of the chest at shoulder height. The machine frame with its
+two lever arms is clearly visible beside and behind the athlete. Target muscle: the chest (pectorals).`
+  },
+  pecdeck: {
+    file: 'pecdeck.png',
+    what: 'a seated pec deck fly machine with the arms closed together in front of the chest',
+    detail: `Front view. The athlete sits upright on the seat of a pec deck (butterfly) machine, back against the
+tall backrest. Both arms, slightly bent at the elbows, are swung inward so the hands holding the vertical handles
+meet in front of the chest at shoulder height. The machine's two swinging arms and the weight stack column are
+visible behind the athlete. Target muscle: the chest (pectorals), squeezed at the centre.`
+  },
+  machinerow: {
+    file: 'machinerow.png',
+    what: 'a seated chest-supported machine row at the end of the pull',
+    detail: `Pure side view. The athlete sits on a row machine with the chest pressed against a vertical chest pad
+in front of them, feet on the footrests. Both hands hold the machine handles and have pulled them back so the
+elbows are bent and drawn behind the torso, shoulder blades squeezed together. The machine frame and lever arm
+are clearly visible. Target muscles: the latissimus dorsi and the middle back (rhomboids).`
+  },
+  assistpullup: {
+    file: 'assistpullup.png',
+    what: 'an assisted pull-up machine at the top of the pull-up',
+    detail: `Three-quarter rear view. The athlete kneels with both knees on the padded platform of an assisted
+pull-up machine, body vertical, both hands gripping the overhead handles slightly wider than the shoulders. The
+body is pulled up so the chin is level with the handles, elbows bent and pointing down. The tall machine frame
+with its weight stack is visible. Target muscle: the latissimus dorsi (the broad muscles of the back).`
+  },
+  straightarm: {
+    file: 'straightarm.png',
+    what: 'a standing straight-arm cable pulldown at the bottom of the movement',
+    detail: `Pure side view. The athlete stands facing a tall cable machine with a high pulley, torso hinged slightly
+forward, knees soft. Both arms are kept almost straight and have pushed a straight bar attached to the high cable
+down in an arc so the bar is now in front of the thighs. The cable runs diagonally from the high pulley down to the
+bar. Target muscle: the latissimus dorsi.`
+  },
+  backext: {
+    file: 'backext.png',
+    what: 'a 45-degree back extension (roman chair) at the top of the movement',
+    detail: `Pure side view. The athlete is in a 45-degree hyperextension bench: the ankles are locked under the
+foot rollers at the low end, the front of the hips rests on the angled thigh pad, and the whole body is held in one
+straight diagonal line at about 45 degrees from the floor — legs, hips and torso aligned, arms crossed over the
+chest. The angled frame of the bench is clearly visible. Target muscles: the lower back (spinal erectors) and
+the glutes.`
+  },
+  legcurl: {
+    file: 'legcurl.png',
+    what: 'a seated leg curl machine at the fully curled position',
+    detail: `Pure side view. The athlete sits upright in a seated leg curl machine, back against the backrest,
+thighs held down by a padded roller lever resting ON TOP of the thighs just above the knees. The lower legs start
+straight out in front and have pulled a second padded roller (behind the ankles) down and back, so the knees are
+now bent well past 90 degrees and the heels are tucked back underneath the seat. Both hands hold the side handles. Target muscle:
+the hamstrings (back of the thighs).`
+  },
+  hacksquat: {
+    file: 'hacksquat.png',
+    what: 'a hack squat machine at the bottom of the squat',
+    detail: `Pure side view. The athlete stands on the large angled footplate of a hack squat machine, back flat
+against the sled's angled back pad and shoulders under the shoulder pads. The sled runs on a diagonal track at
+about 45 degrees. The athlete is at the bottom of the squat: knees deeply bent, thighs roughly parallel to the
+footplate, hips and back still against the pad. Target muscles: the quadriceps (front of the thighs).`
+  },
+  smithsquat: {
+    file: 'smithsquat.png',
+    what: 'a smith machine squat at the bottom of the squat',
+    detail: `Three-quarter side view. The athlete squats inside a smith machine: a barbell fixed to two vertical
+steel guide rails rests across the upper back, both hands holding the bar. Feet are placed slightly in front of
+the bar, knees bent so the thighs are about parallel to the floor, torso fairly upright. The two vertical rails
+on either side are clearly visible. THIS IS A SYMMETRIC TWO-LEG SQUAT, NOT A LUNGE: both feet stand side by side,
+shoulder-width apart, flat on the floor at the same distance from the bar; both knees bend the same amount and
+point the same way as the toes. Target muscles: the quadriceps and glutes.`
+  },
+  hipadduction: {
+    file: 'hipadduction.png',
+    what: 'a seated hip adduction machine with the legs squeezed together',
+    detail: `Front view. The athlete sits upright in a hip adduction machine, back against the backrest, both hands
+holding the side handles. Padded levers press against the INSIDE of both knees, and the thighs have been squeezed
+inward so the KNEES ARE TOUCHING OR NEARLY TOUCHING in the middle — the legs are closed, not spread apart. Feet
+rest on footrests. The background must be the same deep, near-black dark green as the rest of the set, never grey.
+Target muscle: the inner thigh (adductors), glowing along the inside of both thighs.`
+  },
+  shoulderpress: {
+    file: 'shoulderpress.png',
+    what: 'a seated machine shoulder press at the top of the press',
+    detail: `Front view. The athlete sits on a shoulder press machine with the back against an upright backrest.
+Both hands hold the machine handles and have pressed them straight overhead, arms almost fully extended above the
+shoulders. The machine frame with two lever arms rises beside and behind the athlete. Target muscle: the
+shoulders (front and side deltoids).`
+  },
+  cablelateral: {
+    file: 'cablelateral.png',
+    what: 'a single-arm cable lateral raise at the top of the raise',
+    detail: `Front view. The athlete stands side-on to a low cable pulley. The hand farther from the machine holds a
+single handle whose cable runs from the low pulley across the front of the body. That arm, elbow slightly bent, is
+raised out to the side until it is level with the shoulder. The other hand rests on the machine frame. Target
+muscle: the side deltoid of the raising arm.`
+  },
+  reversepecdeck: {
+    file: 'reversepecdeck.png',
+    what: 'a reverse pec deck (rear delt fly machine) with the arms opened out to the sides',
+    detail: `Rear view. The athlete sits FACING the machine, chest pressed against the backrest pad, seen from
+behind. Both arms, slightly bent, have swung the handles backward and out to the sides so the arms form one
+horizontal line at shoulder height. The machine's two swinging arms are visible. Target muscle: the rear deltoids
+at the back of both shoulders.`
+  },
+  cablecurl: {
+    file: 'cablecurl.png',
+    what: 'a standing cable biceps curl at the top of the curl',
+    detail: `Three-quarter side view. The athlete stands upright facing a low cable pulley, holding a short straight
+bar attached to the cable with an underhand grip. The upper arms stay pinned to the sides of the torso while the
+forearms are curled up so the bar is at chest height. The cable runs from the low pulley up to the bar. Target
+muscle: the biceps.`
+  },
+  cableohtri: {
+    file: 'cableohtri.png',
+    what: 'a cable overhead triceps extension with the arms fully extended',
+    detail: `Pure side view. The athlete stands with the back to a cable machine in a split stance, torso leaning
+forward. Both hands hold a rope attachment whose cable comes from a pulley behind and above the head. The upper
+arms are beside the ears pointing forward and up, and the elbows are fully straightened so the rope is extended
+out in front of and above the head. Target muscle: the triceps (back of the upper arms).`
+  },
+  abcrunch: {
+    file: 'abcrunch.png',
+    what: 'a seated ab crunch machine in the crunched position',
+    detail: `Pure side view. The athlete sits in an abdominal crunch machine, feet hooked under the foot rollers,
+both hands holding the handles beside the head (or the chest pad pressed against the upper chest). The torso is
+curled forward and down toward the hips, spine rounded, compressing the abdomen. The machine's backrest and lever
+are visible. Target muscle: the abdominals (rectus abdominis).`
   }
 };
 

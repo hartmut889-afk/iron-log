@@ -561,6 +561,26 @@ const DB = [
     eq:['floor'], ar:[{at:'shoulderR',d:[0,-1],l:22}]},
  d:[3,15,60]},
 
+{id:'chestpress', n:'胸推機', en:'Machine Chest Press', part:'chest', eq:'machine',
+ pri:['ch'], sec:['del','tri'], force:'水平推',
+ fn:'坐姿背靠椅墊，把握把由胸側水平往前推出，軌跡由機器固定。',
+ cues:['調整座椅讓握把對齊胸口中段','肩胛往後收、胸口挺起再推','推到手臂接近伸直但不鎖死手肘','回程慢慢讓握把回到胸側，感覺胸肌拉長'],
+ bad:['座椅太高或太低，變成用肩膀推','推的時候肩膀往前聳、背離開椅墊'],
+ br:'推出吐氣，回位吸氣',
+ f:{v:'front', p:P({torso:176, sh:[-92,92], el:[-96,96], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
+    eq:['seatBack'], ar:[{at:'handL',d:[0,-1],l:18},{at:'handR',d:[0,-1],l:18}]},
+ d:[4,10,90]},
+
+{id:'pecdeck', n:'蝴蝶機夾胸', en:'Pec Deck Fly', part:'chest', eq:'machine',
+ pri:['ch'], sec:['del'], force:'水平內收',
+ fn:'坐姿雙臂微彎張開，以胸肌的力量把握把或擋墊往身體正前方合起來。',
+ cues:['座椅高度讓手臂與肩膀同高','手肘保持固定的微彎角度，不是用手臂推','合起時停一拍，用力夾緊胸口','回程打開到胸口有伸展感就好，不要過度後拉'],
+ bad:['手肘彎曲角度一直變，變成推的動作','打開幅度太大造成肩關節前側壓力'],
+ br:'合起吐氣，打開吸氣',
+ f:{v:'front', p:P({torso:178, sh:[-104,104], el:[-118,118], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
+    eq:['seatBack'], ar:[{at:'handL',d:[.9,0],l:18,c:5},{at:'handR',d:[-.9,0],l:18,c:-5}]},
+ d:[3,12,60]},
+
 /* ── 背 ───────────────────────────────────────────── */
 {id:'deadlift', n:'槓鈴硬舉', en:'Barbell Deadlift', part:'back', eq:'barbell',
  pri:['esp','glu','ham'], sec:['lat','tra','quad','fore'], force:'髖鉸鏈上提',
@@ -631,6 +651,46 @@ const DB = [
  f:{v:'back', p:P({torso:180, sh:[-118,118], el:[-158,158], hip:[-4,4], kn:[-3,3], dy:0, s:.9}),
     eq:['cableHighFront'], ar:[{at:'handL',d:[.55,-.4],l:18,c:5},{at:'handR',d:[-.55,-.4],l:18,c:-5}]},
  d:[3,15,60]},
+
+{id:'machinerow', n:'坐姿划船機', en:'Machine Row', part:'back', eq:'machine',
+ pri:['lat','rho'], sec:['rdel','bic'], force:'水平拉',
+ fn:'胸口貼住前方胸墊，把握把往身體方向拉，靠背部把肩胛收緊。',
+ cues:['胸口全程貼著胸墊，不要往後仰','先把肩胛往後收，再彎手肘拉','拉到手肘越過身體側面，停一拍夾緊背','回程讓手臂伸直、肩胛往前打開'],
+ bad:['身體離開胸墊用後仰借力','聳肩用斜方肌代替背闊肌'],
+ br:'拉回吐氣，送出吸氣',
+ f:{v:'back', p:P({torso:178, sh:[-98,-86], el:[-94,-88], hip:[-86,-94], kn:[-20,-14], dy:2, s:.86}),
+    eq:['seat'], ar:[{at:'bar',d:[1,0],l:22}]},
+ d:[4,10,90]},
+
+{id:'assistpullup', n:'輔助引體向上', en:'Assisted Pull-up', part:'back', eq:'machine',
+ pri:['lat'], sec:['bic','rho'], force:'垂直拉',
+ fn:'跪在輔助踏板上減輕體重，雙手握橫桿把身體往上拉到下巴過桿。',
+ cues:['配重越重代表輔助越多，能力進步就往下調','先下沉肩胛再彎手肘往上拉','胸口往橫桿靠近，下巴超過橫桿','下放到手臂接近伸直，控制速度'],
+ bad:['只拉一半幅度就下來','靠踏板反彈把自己彈上去'],
+ br:'上拉吐氣，下放吸氣',
+ f:{v:'back', p:P({torso:180, sh:[-166,166], el:[-172,172], hip:[-6,6], kn:[-80,80], dy:12, s:.86}),
+    eq:['pullbar'], ar:[{at:'hip',d:[0,-1],l:22}]},
+ d:[3,8,90]},
+
+{id:'straightarm', n:'直臂下拉', en:'Straight-arm Pulldown', part:'back', eq:'machine',
+ pri:['lat'], sec:['tri','ser'], force:'肩伸展',
+ fn:'站在高位滑輪前，手臂幾乎伸直，把橫桿或繩索由眼睛高度往下壓到大腿前方。',
+ cues:['身體微微前傾，核心收緊','手肘保持固定微彎，不要變成三頭下壓','用背闊肌把手臂往下「掃」到大腿','回程手臂抬到眼睛高度，背部有拉長感'],
+ bad:['手肘彎曲變成三頭下壓','身體大幅前後擺動借力'],
+ br:'下壓吐氣，回位吸氣',
+ f:{v:'front', p:P({torso:190, sh:[-150,150], el:[-156,156], hip:[-3,3], kn:[-4,4], dy:0, s:.9}),
+    eq:['cableHighFront'], ar:[{at:'handR',d:[0,1],l:22,c:6}]},
+ d:[3,12,60]},
+
+{id:'backext', n:'羅馬椅背伸展', en:'45° Back Extension', part:'back', eq:'machine',
+ pri:['esp','glu'], sec:['ham'], force:'髖伸直',
+ fn:'雙腳固定在 45 度羅馬椅上，以髖關節為軸把上身由下往上抬到與腿成一直線。',
+ cues:['腿靠墊頂在髖骨下方，讓髖可以自由彎曲','以髖為軸，背部保持中立不要拱或凹','上來到身體與腿成一直線就停，不要過度後仰','想加強臀部可以把腳尖微微外轉、收緊臀部'],
+ bad:['抬過頭、下背過度反折','靠甩動上身快速完成'],
+ br:'上抬吐氣，下放吸氣',
+ f:{v:'front', p:P({torso:226, sh:[-200,200], el:[-200,200], hip:[24,24], kn:[22,22], dy:0, s:.9}),
+    eq:['pad'], ar:[{at:'chest',d:[0,1],l:20,c:5}]},
+ d:[3,12,60]},
 
 /* ── 腿 ───────────────────────────────────────────── */
 {id:'squat', n:'槓鈴深蹲', en:'Back Squat', part:'legs', eq:'barbell',
@@ -753,6 +813,46 @@ const DB = [
     eq:['cableAnkle'], ar:[{at:'footR',d:[-.4,-.9],l:18,c:-6}]},
  d:[3,15,60]},
 
+{id:'legcurl', n:'坐姿腿後勾', en:'Seated Leg Curl', part:'legs', eq:'machine',
+ pri:['ham'], sec:['calf'], force:'膝屈曲',
+ fn:'坐姿大腿被壓墊固定，把腳踝上的擋墊往下、往後勾到椅子下方。',
+ cues:['膝蓋對齊機器的轉軸','大腿壓墊壓緊，臀部不要離開座椅','勾到最底停一拍，感覺大腿後側收縮','回程慢慢放，不要讓重量把腿彈回'],
+ bad:['臀部抬起用髖借力','速度太快變成踢腿'],
+ br:'勾起吐氣，回位吸氣',
+ f:{v:'front', p:P({torso:176, sh:[-18,18], el:[-8,8], hip:[86,94], kn:[150,154], dy:6, s:.86}),
+    eq:['seatBack','pad'], ar:[{at:'footR',d:[-.6,-.8],l:18,c:-5}]},
+ d:[3,12,60]},
+
+{id:'hacksquat', n:'哈克深蹲', en:'Hack Squat', part:'legs', eq:'machine',
+ pri:['quad'], sec:['glu'], force:'膝主導蹲',
+ fn:'背靠斜板、肩膀頂住肩墊，在固定軌道上往下蹲再推起。',
+ cues:['腳放在踏板中間、與肩同寬','背和臀部全程貼著背墊','蹲到大腿至少與踏板平行','用整個腳掌推起，膝蓋與腳尖同方向'],
+ bad:['蹲下時臀部離開背墊、下背捲起','膝蓋往內夾'],
+ br:'下蹲吸氣，推起吐氣',
+ f:{v:'front', p:P({torso:196, sh:[-150,150], el:[-160,160], hip:[-60,60], kn:[20,-20], dy:-2, s:.9}),
+    eq:['pad'], ar:[{at:'hip',d:[0,-1],l:22}]},
+ d:[4,10,120]},
+
+{id:'smithsquat', n:'史密斯深蹲', en:'Smith Machine Squat', part:'legs', eq:'machine',
+ pri:['quad','glu'], sec:['ham'], force:'垂直蹲',
+ fn:'槓鈴在史密斯機的軌道上，扛在上背往下蹲再站起，軌跡固定較好控制。',
+ cues:['腳可以稍微站在槓鈴前方，讓蹲姿更直','槓放在上背斜方肌上，不要壓脖子','蹲到大腿約與地面平行','站起時臀部和膝蓋同時發力'],
+ bad:['腳站太後面，膝蓋與下背壓力過大','站起時膝蓋往內夾'],
+ br:'下蹲吸氣，站起吐氣',
+ f:{v:'front', p:P({torso:194, sh:[-142,142], el:[-160,160], hip:[-56,56], kn:[16,-16], dy:-2, s:.92}),
+    eq:['barBack'], ar:[{at:'hip',d:[0,-1],l:24}]},
+ d:[4,8,120]},
+
+{id:'hipadduction', n:'髖內收機', en:'Hip Adduction Machine', part:'legs', eq:'machine',
+ pri:['add'], sec:[], force:'髖內收',
+ fn:'坐姿雙腿張開靠在擋墊內側，用大腿內側的力量把雙腿往中間夾。',
+ cues:['上背靠穩椅背，身體不要前傾','夾到雙腿靠近時停一拍','回程控制速度，打開到有伸展感就好','起始角度不要開太大，以免拉傷'],
+ bad:['身體前傾、用手拉把手借力','打開角度過大造成內收肌拉傷'],
+ br:'夾腿吐氣，打開吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-20,20], el:[-26,26], hip:[-100,100], kn:[-6,6], dy:8, s:.84}),
+    eq:['seatBack','pad'], ar:[{at:'kneeL',d:[.9,.3],l:16,c:4},{at:'kneeR',d:[-.9,.3],l:16,c:-4}]},
+ d:[3,15,60]},
+
 /* ── 肩 ───────────────────────────────────────────── */
 {id:'ohp', n:'站姿肩推', en:'Overhead Press', part:'shoulders', eq:'barbell',
  pri:['del','sdel'], sec:['tri','tra','abs'], force:'垂直推',
@@ -813,6 +913,36 @@ const DB = [
  f:{v:'back', p:P({torso:180, sh:[-6,6], el:[-6,6], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
     eq:['barHands'], ar:[{at:'shoulderL',d:[0,-1],l:16},{at:'shoulderR',d:[0,-1],l:16}]},
  d:[4,12,60]},
+
+{id:'shoulderpress', n:'肩推機', en:'Machine Shoulder Press', part:'shoulders', eq:'machine',
+ pri:['del','sdel'], sec:['tri'], force:'垂直推',
+ fn:'坐姿背靠椅墊，把肩膀旁的握把垂直往上推。',
+ cues:['座椅高度讓握把約在肩膀高度','背貼緊椅墊，不要拱腰','推到手臂接近伸直，不鎖死手肘','回程讓握把回到下巴高度'],
+ bad:['下背離開椅墊、身體後仰','只推一半幅度'],
+ br:'推起吐氣，下放吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-168,168], el:[-178,178], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
+    eq:['seatBack'], ar:[{at:'handL',d:[0,1],l:18},{at:'handR',d:[0,1],l:18}]},
+ d:[4,10,90]},
+
+{id:'cablelateral', n:'滑輪側平舉', en:'Cable Lateral Raise', part:'shoulders', eq:'machine',
+ pri:['sdel'], sec:['tra'], force:'肩外展',
+ fn:'側身站在低位滑輪旁，用離滑輪較遠的手把握把往側面舉到肩膀高度。',
+ cues:['手肘微彎，帶著手肘往側面抬','舉到與肩同高就好，不要聳肩','滑輪讓最底部也有阻力，下放時保持張力','身體保持直立，不要往反方向倒'],
+ bad:['聳肩用斜方肌出力','身體大幅傾斜借力'],
+ br:'上舉吐氣，下放吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-10,96], el:[-10,100], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:['cableLowFront'], ar:[{at:'handR',d:[.15,1],l:18,c:5}]},
+ d:[3,15,45]},
+
+{id:'reversepecdeck', n:'反向飛鳥機', en:'Reverse Pec Deck', part:'shoulders', eq:'machine',
+ pri:['rdel'], sec:['rho','tra'], force:'水平外展',
+ fn:'面向蝴蝶機坐下、胸口貼椅墊，雙臂往身體兩側向後打開。',
+ cues:['胸口貼著椅墊，手臂與肩同高','手肘微彎固定，帶著手肘往後打開','打開到手臂與身體成一直線就好','回程慢慢合起，不要讓重量拉回去'],
+ bad:['聳肩、用斜方肌代替後三角','往後打開太多，變成夾背的動作'],
+ br:'打開吐氣，合起吸氣',
+ f:{v:'back', p:P({torso:180, sh:[-96,96], el:[-100,100], hip:[86,94], kn:[6,-6], dy:8, s:.86}),
+    eq:['seat'], ar:[{at:'handL',d:[-.9,0],l:18,c:-5},{at:'handR',d:[.9,0],l:18,c:5}]},
+ d:[3,15,45]},
 
 /* ── 臂 ───────────────────────────────────────────── */
 {id:'bbcurl', n:'槓鈴彎舉', en:'Barbell Curl', part:'arms', eq:'barbell',
@@ -885,6 +1015,26 @@ const DB = [
     eq:['dbTop'], ar:[{at:'bar',d:[0,-1],l:20}]},
  d:[3,12,60]},
 
+{id:'cablecurl', n:'滑輪彎舉', en:'Cable Curl', part:'arms', eq:'machine',
+ pri:['bic'], sec:['fore'], force:'肘屈曲',
+ fn:'面向低位滑輪站立，雙手反握直桿把它彎舉到胸前。',
+ cues:['上臂貼緊身體兩側，手肘不要往前跑','彎舉到最高點停一拍','回程慢慢伸直，滑輪讓底部也有張力','身體保持直立，不要往後仰'],
+ bad:['身體後仰甩動借力','手肘往前移變成肩膀出力'],
+ br:'彎舉吐氣，下放吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-8,8], el:[-52,52], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:['cableLowFront'], ar:[{at:'bar',d:[0,1],l:20,c:8}]},
+ d:[3,12,60]},
+
+{id:'cableohtri', n:'繩索過頭三頭伸展', en:'Cable Overhead Triceps Extension', part:'arms', eq:'machine',
+ pri:['tri'], sec:[], force:'肘伸直（過頭）',
+ fn:'背對滑輪、身體前傾，雙手握繩索在頭後方，往前上方伸直手肘。',
+ cues:['上臂保持在耳朵旁邊固定不動','只有前臂在動，伸直到手肘完全打開','回程讓繩索回到頭後方，感覺三頭拉長','前後腳站穩、核心收緊'],
+ bad:['手肘往外張開','上臂跟著擺動變成肩膀出力'],
+ br:'伸直吐氣，彎回吸氣',
+ f:{v:'front', p:P({torso:196, sh:[-172,172], el:[-118,118], hip:[-3,3], kn:[-4,4], dy:4, s:.88}),
+    eq:['cableLowFront'], ar:[{at:'bar',d:[.4,.9],l:20}]},
+ d:[3,12,60]},
+
 /* ── 核心 ─────────────────────────────────────────── */
 {id:'plank', n:'棒式', en:'Plank', part:'core', eq:'body',
  pri:['abs'], sec:['obl','esp','del','glu'], force:'抗伸展等長',
@@ -944,9 +1094,19 @@ const DB = [
  br:'穩定淺呼吸，不憋氣',
  f:{v:'front', p:P({torso:-108, sh:[6,6], el:[-84,-84], hip:[78,78], kn:[78,78], dy:6, s:.82}),
     eq:['floor'], ar:[{at:'hip',d:[0,-1],l:18}]},
- d:[3,40,45], unitReps:'秒'}
+ d:[3,40,45], unitReps:'秒'},
+
+{id:'abcrunch', n:'腹部捲腹機', en:'Ab Crunch Machine', part:'core', eq:'machine',
+ pri:['abs'], sec:['obl'], force:'脊椎屈曲',
+ fn:'坐姿握住把手或靠住胸墊，用腹肌把上身往下捲向骨盆。',
+ cues:['想像把肋骨拉向骨盆，脊椎一節一節捲','用腹肌出力，不是用手拉','捲到最底停一拍，用力收腹','回程慢慢打開，不要讓重量彈回'],
+ bad:['用手臂拉把手完成動作','髖部前後擺動、變成彎腰'],
+ br:'捲腹吐氣，回位吸氣',
+ f:{v:'front', p:P({torso:206, sh:[-150,150], el:[-120,120], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
+    eq:['seatBack'], ar:[{at:'chest',d:[0,-1],l:18}]},
+ d:[3,15,60]}
 ];
-/* 內建 40 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
+/* 內建 60 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
    自訂動作沒有圖，會退回 figureSVG() 畫的人形示意圖；插畫載不到時也一樣。 */
 DB.forEach(e=>{ if(!e.custom) e.art=e.id; });
 
@@ -1221,7 +1381,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v11';
+const APP_VER='v12';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
