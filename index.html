@@ -1221,7 +1221,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v10';
+const APP_VER='v11';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -1745,20 +1745,37 @@ const Rest=(()=>{
   const fmt=sec=>{ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); };
   const persist=()=>{ try{ st?localStorage.setItem(RK,JSON.stringify(st)):localStorage.removeItem(RK); }catch(_){} };
 
-  // 提示音要在使用者點擊時先「解鎖」，iPhone 才肯在之後播放
-  function unlockAudio(){
-    try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(_){ ac=null; }
+  /* 提示音用 Web Audio：會和使用者正在聽的音樂混在一起播，不會讓音樂暫停
+     （<audio> 元素在 iPhone 上會搶走音訊、讓 Spotify 停掉，所以不用）。
+     iPhone 的規矩：
+       1. 要在使用者「點擊的當下」真的播出過聲音，之後才准程式自己發聲 → 點擊時播一段無聲 buffer
+       2. 放著一陣子（或音樂、耳機切換）後 context 會變成 suspended／interrupted → 發聲前先 resume */
+  function ctx(){
+    if(!ac||ac.state==='closed'){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ ac=null; } }
+    return ac;
   }
-  function beep(){
-    if(!ac) return;
+  function unlockAudio(){
+    const c=ctx(); if(!c) return;
     try{
-      const t0=ac.currentTime;
-      [0,0.22,0.44].forEach((d,i)=>{
-        const o=ac.createOscillator(), g=ac.createGain();
-        o.type='sine'; o.frequency.value=i===2?1175:880;
-        g.gain.setValueAtTime(0.0001,t0+d); g.gain.exponentialRampToValueAtTime(0.35,t0+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.18);
-        o.connect(g); g.connect(ac.destination); o.start(t0+d); o.stop(t0+d+0.2);
-      });
+      if(c.state!=='running') c.resume();
+      const b=c.createBuffer(1,1,22050), s=c.createBufferSource();
+      s.buffer=b; s.connect(c.destination); s.start(0);
+    }catch(_){}
+  }
+  function tone(c,t,freq,dur,vol){
+    const o=c.createOscillator(), g=c.createGain();
+    o.type='triangle'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.02);
+  }
+  async function play(kind){            // 'tick'：最後 3 秒的短嗶；'end'：結束三連音
+    const c=ctx(); if(!c) return;
+    // 不在這裡重建 context：沒有點擊就建立的新 context 在 iPhone 上一樣是鎖住的，而且數量有上限
+    try{ if(c.state!=='running') await c.resume(); }catch(_){}
+    try{
+      const t=c.currentTime+0.02;
+      if(kind==='tick') tone(c,t,1046,0.09,0.5);
+      else [0,0.2,0.4].forEach((d,i)=>tone(c,t+d,i===2?1568:1175,i===2?0.38:0.16,0.85));
     }catch(_){}
   }
 
@@ -1770,6 +1787,8 @@ const Rest=(()=>{
     $('rbLabel').textContent=st.label?`組間休息 · ${st.label}`:'組間休息';
     $('rbTime').textContent=fmt(left);
     $('rbProg').style.width=Math.max(0,Math.min(100,100*left/st.total))+'%';
+    const s=Math.ceil(left);
+    if(s>=1&&s<=3&&st.lastTick!==s&&left>s-0.6){ st.lastTick=s; play('tick'); }   // 剩 3、2、1 秒各嗶一聲（剛從背景回來就不補嗶）
     if(left<=0) finish();
   }
   function finish(){
@@ -1784,7 +1803,7 @@ const Rest=(()=>{
     $('rbTime').textContent='開始下一組 💪';
     $('rbSkip').textContent='好';
     $('rbProg').style.width='0%';
-    beep();
+    play('end');
     try{ navigator.vibrate&&navigator.vibrate([200,100,200]); }catch(_){}
     clearTimeout(doneT); doneT=setTimeout(()=>{ if(!st) bar.classList.remove('on','done','flash'); },4500);
   }
@@ -1799,8 +1818,9 @@ const Rest=(()=>{
     persist(); run();
   }
   function adjust(d){
+    unlockAudio();
     if(!st) return;
-    st.end+=d*1000; st.total=Math.max(st.total+(d>0?d:0),1);
+    st.end+=d*1000; st.total=Math.max(st.total+(d>0?d:0),1); st.lastTick=null;
     if(st.end<=Date.now()) st.end=Date.now()+1000;
     persist(); paint();
   }
@@ -1820,7 +1840,7 @@ const Rest=(()=>{
   try{ const o=JSON.parse(localStorage.getItem(RK)||'null'); if(o&&o.end&&o.total) st=o; }catch(_){}
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&st) run(); });
 
-  return {start, stop, adjust, afterSet, mode, fmt, resume(){
+  return {start, stop, adjust, afterSet, mode, fmt, test(){ unlockAudio(); play('end'); }, resume(){
     $('rbMinus').onclick=()=>adjust(-15);
     $('rbPlus').onclick=()=>adjust(30);
     $('rbSkip').onclick=()=>{ clearTimeout(doneT); stop(); };
@@ -2411,7 +2431,8 @@ function openSettings(){
       <button class="pill ${Rest.mode()==='auto'?'on':''}" data-tm="auto">打勾後自動倒數</button>
       <button class="pill ${Rest.mode()==='manual'?'on':''}" data-tm="manual">手動開始</button>
     </div>
-    <div class="hintbox">休息秒數在每個動作的「組間休息」設定。時間到會響提示音；要留在這個畫面才聽得到，切到其他 App 或鎖定螢幕時不會響，回來會看到「休息結束」。iPhone 不支援震動。</div>
+    <button class="btn" id="tmTest" style="width:100%;margin-top:10px;padding:10px">🔔 測試提示音</button>
+    <div class="hintbox">休息秒數在每個動作的「組間休息」設定。剩 3 秒開始短嗶，時間到響三聲；提示音會和你正在聽的音樂一起播，不會讓音樂暫停。<br>聽不到的話：先按上面「測試提示音」，並確認手機沒有切到靜音（睡眠／專注模式不影響）。要停在這個畫面才會響，鎖定螢幕或切去其他 App 時不會響。iPhone 不支援震動。</div>
   </div>
   <div class="sect" id="dataSect">
     <div class="secth"><span class="lbl">資料</span><span class="rule"></span></div>
@@ -2446,6 +2467,7 @@ function openSettings(){
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
     });
+    $('tmTest').onclick=()=>Rest.test();
     $('sheetBody').querySelectorAll('[data-tm]').forEach(p=>p.onclick=()=>{
       S.settings.timer=p.dataset.tm; save();
       $('sheetBody').querySelectorAll('[data-tm]').forEach(x=>x.classList.toggle('on',x===p));
