@@ -351,6 +351,27 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
 .toast .tact{flex:none;color:var(--accent);font-weight:700;font-size:13px;padding:3px 4px;border-radius:6px}
 .toast .tact:hover{background:var(--accentDim)}
 
+/* ── 組間休息計時列：浮在最上方，不擋課表與面板底部按鈕 ── */
+.restbar{position:fixed;left:50%;top:max(10px,calc(env(safe-area-inset-top) + 6px));z-index:70;width:min(calc(100vw - 24px),420px);
+  translate:-50% -140%;opacity:0;pointer-events:none;transition:translate .26s cubic-bezier(.34,1.3,.5,1),opacity .2s;
+  background:var(--raised);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.restbar.on{translate:-50% 0;opacity:1;pointer-events:auto}
+.restbar .rb{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px}
+.restbar .rl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.restbar .rk{font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restbar .rt{font-size:24px;font-weight:700;color:var(--accent);letter-spacing:.01em}
+.restbar .rbtn{flex:none;border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;color:var(--text)}
+.restbar .rbtn:hover{background:var(--surface)}
+.restbar .rp{height:3px;background:var(--line)}
+.restbar .rp i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+.restbar.done{border-color:var(--ok)}
+.restbar.done .rt{color:var(--ok)}
+.restbar.done .rp i{background:var(--ok)}
+.restbar.done #rbMinus,.restbar.done #rbPlus{display:none}
+.restbar.flash{animation:rbflash .5s ease 3}
+@keyframes rbflash{50%{box-shadow:0 0 0 5px var(--okDim),0 0 28px rgba(139,174,104,.45)}}
+.reststart{margin-top:10px;width:100%;padding:10px}
+
 
 /* ── 身體紀錄 / 最大重量 ─────────────────────────────── */
 .bchart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
@@ -445,6 +466,15 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
   <div class="sfoot" id="sheetFoot" hidden></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="restbar" id="restbar" role="timer" aria-live="polite">
+  <div class="rb">
+    <div class="rl"><span class="rk" id="rbLabel">組間休息</span><span class="rt num" id="rbTime">0:00</span></div>
+    <button class="rbtn" id="rbMinus" aria-label="少 15 秒">−15</button>
+    <button class="rbtn" id="rbPlus" aria-label="多 30 秒">+30</button>
+    <button class="rbtn" id="rbSkip">略過</button>
+  </div>
+  <div class="rp"><i id="rbProg"></i></div>
+</div>
 
 <script>
 "use strict";
@@ -1191,7 +1221,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v9';
+const APP_VER='v10';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -1541,6 +1571,8 @@ function openDetail(eid){
   <div class="sect">
     <div class="secth"><span class="lbl">組間休息</span><span class="rule"></span></div>
     <div class="restrow" id="rest"></div>
+    <button class="btn reststart" id="restGo"></button>
+    <div class="mixnote" id="restNote"></div>
   </div>`;
 
   const foot=`<button class="btn dgr" id="delEntry">移出課表</button><button class="btn pri" id="doneDetail">完成</button>`;
@@ -1602,6 +1634,7 @@ function drawSets(en,e,ru,eid){
       if(s.ok){ if(s.aw==null) s.aw=s.w; if(s.ar==null) s.ar=s.r; }
       const needReps = s.ok && s.amrap && s.ar==null;   // 力竭組沒有目標次數，得問實際做幾下
       save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
+      if(s.ok) Rest.afterSet(en,e);
       if(needReps){
         const inp=$('sets').querySelector(`.setrow[data-i="${i}"] input[data-f="r"]`);
         if(inp){ inp.focus(); toast('力竭組請填實際做到幾下'); }
@@ -1693,7 +1726,107 @@ function drawRest(en){
   const opts=[45,60,90,120,150,180];
   box.innerHTML=opts.map(v=>`<button class="pill ${en.rest===v?'on':''}" data-v="${v}">${v>=60?(v/60)+' 分':v+' 秒'}</button>`).join('');
   box.querySelectorAll('.pill').forEach(p=>p.onclick=()=>{ en.rest=+p.dataset.v; save(); drawRest(en); });
+  const go=$('restGo'), note=$('restNote'), e=BYID[en.ex];
+  if(go){ go.textContent=`▶ 開始休息倒數 ${Rest.fmt(en.rest||90)}`; go.onclick=()=>Rest.start(en.rest||90, e?e.n:''); }
+  if(note) note.textContent = Rest.mode()==='auto'
+    ? '打勾完成一組後會自動開始倒數。可到「身體紀錄與設定」改成手動。'
+    : '目前是手動模式：要休息時按上面的按鈕開始倒數。';
 }
+
+/* ═══════════════════════════════════════════════════════
+   組間休息計時
+   用「結束時間點」計算，不是每秒減一：切去別的 App 再回來，剩餘時間仍然正確。
+   限制：網頁在背景或螢幕鎖定時不會響，iPhone 也不支援震動；回到畫面時會補上提示。
+   ═══════════════════════════════════════════════════════ */
+const Rest=(()=>{
+  const RK=KEY+'_rest';
+  let st=null, tick=null, doneT=null, ac=null;   // st: {end, total, label}
+  const mode=()=> (S.settings&&S.settings.timer)==='manual' ? 'manual' : 'auto';
+  const fmt=sec=>{ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); };
+  const persist=()=>{ try{ st?localStorage.setItem(RK,JSON.stringify(st)):localStorage.removeItem(RK); }catch(_){} };
+
+  // 提示音要在使用者點擊時先「解鎖」，iPhone 才肯在之後播放
+  function unlockAudio(){
+    try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(_){ ac=null; }
+  }
+  function beep(){
+    if(!ac) return;
+    try{
+      const t0=ac.currentTime;
+      [0,0.22,0.44].forEach((d,i)=>{
+        const o=ac.createOscillator(), g=ac.createGain();
+        o.type='sine'; o.frequency.value=i===2?1175:880;
+        g.gain.setValueAtTime(0.0001,t0+d); g.gain.exponentialRampToValueAtTime(0.35,t0+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.18);
+        o.connect(g); g.connect(ac.destination); o.start(t0+d); o.stop(t0+d+0.2);
+      });
+    }catch(_){}
+  }
+
+  function paint(){
+    const bar=$('restbar'); if(!bar) return;
+    if(!st){ bar.classList.remove('on','done','flash'); return; }
+    const left=(st.end-Date.now())/1000;
+    bar.classList.add('on');
+    $('rbLabel').textContent=st.label?`組間休息 · ${st.label}`:'組間休息';
+    $('rbTime').textContent=fmt(left);
+    $('rbProg').style.width=Math.max(0,Math.min(100,100*left/st.total))+'%';
+    if(left<=0) finish();
+  }
+  function finish(){
+    clearInterval(tick); tick=null;
+    const bar=$('restbar');
+    // 背景太久才回來（超過 1 分鐘）就不響了，只安靜收起來
+    const late=Date.now()-st.end>60000;
+    st=null; persist();
+    if(late){ paint(); return; }
+    bar.classList.add('on','done','flash');
+    $('rbLabel').textContent='休息結束';
+    $('rbTime').textContent='開始下一組 💪';
+    $('rbSkip').textContent='好';
+    $('rbProg').style.width='0%';
+    beep();
+    try{ navigator.vibrate&&navigator.vibrate([200,100,200]); }catch(_){}
+    clearTimeout(doneT); doneT=setTimeout(()=>{ if(!st) bar.classList.remove('on','done','flash'); },4500);
+  }
+  function run(){ clearInterval(tick); tick=setInterval(paint,250); paint(); }
+
+  function start(sec,label){
+    unlockAudio();
+    clearTimeout(doneT);
+    $('restbar').classList.remove('done','flash');
+    $('rbSkip').textContent='略過';
+    st={end:Date.now()+sec*1000, total:sec, label:label||''};
+    persist(); run();
+  }
+  function adjust(d){
+    if(!st) return;
+    st.end+=d*1000; st.total=Math.max(st.total+(d>0?d:0),1);
+    if(st.end<=Date.now()) st.end=Date.now()+1000;
+    persist(); paint();
+  }
+  function stop(){ clearInterval(tick); tick=null; st=null; persist(); paint(); }
+
+  // 打勾完成一組之後：自動模式就開始倒數；整天的組數都做完了就不用休息
+  function afterSet(en,e){
+    unlockAudio();
+    if(mode()!=='auto') return;
+    const dd=dayOf(sel);
+    const allDone=dd.entries.every(x=>x.sets.every(s=>s.ok));
+    if(allDone){ stop(); toast('今天的組數全部完成，辛苦了！'); return; }
+    start(en.rest||90, e.n);
+  }
+
+  // 重新整理或從背景回來時接續上次的倒數
+  try{ const o=JSON.parse(localStorage.getItem(RK)||'null'); if(o&&o.end&&o.total) st=o; }catch(_){}
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&st) run(); });
+
+  return {start, stop, adjust, afterSet, mode, fmt, resume(){
+    $('rbMinus').onclick=()=>adjust(-15);
+    $('rbPlus').onclick=()=>adjust(30);
+    $('rbSkip').onclick=()=>{ clearTimeout(doneT); stop(); };
+    if(st) run();
+  }};
+})();
 
 /* ═══════════════════════════════════════════════════════
    7. 動作說明
@@ -2272,6 +2405,14 @@ function openSettings(){
     </div>
     <div class="hintbox">紀錄一律以公斤儲存，切換單位只改變顯示與輸入方式，不會影響既有資料。</div>
   </div>
+  <div class="sect" id="timerSect">
+    <div class="secth"><span class="lbl">組間休息計時</span><span class="rule"></span></div>
+    <div class="restrow">
+      <button class="pill ${Rest.mode()==='auto'?'on':''}" data-tm="auto">打勾後自動倒數</button>
+      <button class="pill ${Rest.mode()==='manual'?'on':''}" data-tm="manual">手動開始</button>
+    </div>
+    <div class="hintbox">休息秒數在每個動作的「組間休息」設定。時間到會響提示音；要留在這個畫面才聽得到，切到其他 App 或鎖定螢幕時不會響，回來會看到「休息結束」。iPhone 不支援震動。</div>
+  </div>
   <div class="sect" id="dataSect">
     <div class="secth"><span class="lbl">資料</span><span class="rule"></span></div>
     <div class="hintbox" style="margin-top:0">
@@ -2304,6 +2445,12 @@ function openSettings(){
     wireBodySect();
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
+    });
+    $('sheetBody').querySelectorAll('[data-tm]').forEach(p=>p.onclick=()=>{
+      S.settings.timer=p.dataset.tm; save();
+      $('sheetBody').querySelectorAll('[data-tm]').forEach(x=>x.classList.toggle('on',x===p));
+      if(p.dataset.tm==='manual') Rest.stop();
+      toast(p.dataset.tm==='auto'?'打勾完成一組後會自動倒數':'改為手動：在動作的組數畫面按「開始休息倒數」');
     });
     const io=$('ioBox');
     $('expFile').onclick=exportBackup;
@@ -2478,6 +2625,7 @@ $('warnAct').onclick=()=>{
 /* ── boot ─────────────────────────────────────────────── */
 load();
 renderAll();
+Rest.resume();
 updateWarn();
 initDownloads();
 if(recovered) setTimeout(()=>toast('主檔讀不到，已從每日備份回復'),500);
