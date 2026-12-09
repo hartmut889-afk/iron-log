@@ -455,35 +455,46 @@ backward and up, not left hanging down. Target muscle: the glute of the kicking 
   // ── 機械／滑輪（第二批）──────────────────────────────
   chestpress: {
     file: 'chestpress.png',
-    what: 'a seated machine chest press at the end of the press',
-    detail: `Three-quarter side view. The athlete sits upright on a padded seat of a plate-loaded chest press machine,
-back flat against a tall upright backrest, feet flat on the floor. Two machine handles at chest height are pushed
-straight forward, arms almost fully extended in front of the chest at shoulder height. The machine frame with its
-two lever arms is clearly visible beside and behind the athlete. Target muscle: the chest (pectorals).`
+    ref: 'chestpress.jpg',
+    what: 'a seated machine chest press with the arms pushed forward',
+    detail: `Three-quarter side view. A selectorized CHEST PRESS MACHINE: a padded seat and an upright padded backrest
+fixed to a steel frame, with a weight stack column behind the backrest. Two lever arms come forward from the frame
+on either side of the athlete, each ending in a vertical or horizontal handle at chest height in FRONT of the body.
+It is NOT a cable tower and has no ropes. The athlete sits upright, back flat on the backrest, feet flat on the
+floor, and has pushed both handles straight forward so the arms are almost fully extended in front of the chest at
+shoulder height. BOTH arms do exactly the same thing at the same time: both hands on their handles, both arms
+extended forward in parallel, perfectly symmetric. Target muscle: the chest (pectorals).`
   },
   pecdeck: {
     file: 'pecdeck.png',
-    what: 'a seated pec deck fly machine with the arms closed together in front of the chest',
-    detail: `Front view. The athlete sits upright on the seat of a pec deck (butterfly) machine, back against the
-tall backrest. Both arms, slightly bent at the elbows, are swung inward so the hands holding the vertical handles
-meet in front of the chest at shoulder height. The machine's two swinging arms and the weight stack column are
-visible behind the athlete. Target muscle: the chest (pectorals), squeezed at the centre.`
+    what: 'a seated pec deck fly at the end of the rep, both handles pressed together in front of the chest',
+    detail: `Three-quarter front view. A PEC DECK machine: padded seat, tall upright backrest, two swinging arms hinged above
+the shoulders, each ending in a vertical handle. The athlete sits upright against the backrest.
+POSE — THIS IS THE KEY REQUIREMENT: the two handles are TOGETHER, pressed against each other directly in front of the
+sternum. Both forearms are vertical and parallel, the two fists touching in the middle of the chest about a forearm's
+length in front of it, elbows bent about 90 degrees and level with the shoulders. The arms are CLOSED like a book.
+Do NOT draw the arms spread out to the sides — that is the start of the rep, not this moment.
+Target muscle: the chest (pectorals), squeezed and glowing at the centre.`
   },
   machinerow: {
     file: 'machinerow.png',
+    ref: 'machinerow.jpg',
     what: 'a seated chest-supported machine row at the end of the pull',
-    detail: `Pure side view. The athlete sits on a row machine with the chest pressed against a vertical chest pad
-in front of them, feet on the footrests. Both hands hold the machine handles and have pulled them back so the
-elbows are bent and drawn behind the torso, shoulder blades squeezed together. The machine frame and lever arm
-are clearly visible. Target muscles: the latissimus dorsi and the middle back (rhomboids).`
+    detail: `Pure side view. A SEATED ROW MACHINE: a padded seat, a vertical padded CHEST PAD directly in front of the
+athlete's chest, a weight stack, and two handles on a lever or cable mechanism in front of the chest pad. The athlete
+sits upright facing the machine with the chest pressed against the chest pad, feet on the foot bars. Both hands
+hold the handles and have pulled them back toward the body: elbows bent and drawn back past the torso, shoulder
+blades squeezed together. Target muscles: the latissimus dorsi and the middle back (rhomboids).`
   },
   assistpullup: {
     file: 'assistpullup.png',
+    ref: 'assistpullup.jpg',
     what: 'an assisted pull-up machine at the top of the pull-up',
-    detail: `Three-quarter rear view. The athlete kneels with both knees on the padded platform of an assisted
-pull-up machine, body vertical, both hands gripping the overhead handles slightly wider than the shoulders. The
-body is pulled up so the chin is level with the handles, elbows bent and pointing down. The tall machine frame
-with its weight stack is visible. Target muscle: the latissimus dorsi (the broad muscles of the back).`
+    detail: `Three-quarter rear view. An ASSISTED PULL-UP / DIP MACHINE: a tall upright frame with a weight stack, a padded
+kneeling platform (a lever pad) in the middle at knee height that pushes the athlete up, and a pair of pull-up
+handles at the very top of the frame. The athlete kneels with both knees on the kneeling pad, torso vertical
+inside the frame, and holds the top handles. The body is pulled up so the chin is level with the handles, elbows
+bent and pointing down. Target muscle: the latissimus dorsi (the broad muscles of the back).`
   },
   straightarm: {
     file: 'straightarm.png',
@@ -504,12 +515,14 @@ the glutes.`
   },
   legcurl: {
     file: 'legcurl.png',
+    ref: 'legcurl.png',
     what: 'a seated leg curl machine at the fully curled position',
-    detail: `Pure side view. The athlete sits upright in a seated leg curl machine, back against the backrest,
-thighs held down by a padded roller lever resting ON TOP of the thighs just above the knees. The lower legs start
-straight out in front and have pulled a second padded roller (behind the ankles) down and back, so the knees are
-now bent well past 90 degrees and the heels are tucked back underneath the seat. Both hands hold the side handles. Target muscle:
-the hamstrings (back of the thighs).`
+    detail: `Pure side view. A SEATED LEG CURL MACHINE: a padded seat and backrest; the athlete sits upright with the knees at
+the edge of the seat. A padded roller lever presses DOWN ON TOP of the thighs just above the knees, holding them in
+place. A second padded roller sits BEHIND the lower calves/ankles. The legs start straight out in front; at this
+moment the lower legs have curled that roller down and back, so the knees are bent well past 90 degrees and the
+heels are tucked back underneath the front of the seat. Both hands grip the side handles. Target muscle: the
+hamstrings (back of the thighs).`
   },
   hacksquat: {
     file: 'hacksquat.png',
@@ -531,12 +544,14 @@ point the same way as the toes. Target muscles: the quadriceps and glutes.`
   },
   hipadduction: {
     file: 'hipadduction.png',
-    what: 'a seated hip adduction machine with the legs squeezed together',
-    detail: `Front view. The athlete sits upright in a hip adduction machine, back against the backrest, both hands
-holding the side handles. Padded levers press against the INSIDE of both knees, and the thighs have been squeezed
-inward so the KNEES ARE TOUCHING OR NEARLY TOUCHING in the middle — the legs are closed, not spread apart. Feet
-rest on footrests. The background must be the same deep, near-black dark green as the rest of the set, never grey.
-Target muscle: the inner thigh (adductors), glowing along the inside of both thighs.`
+    what: 'a seated hip adduction machine with the legs squeezed closed',
+    detail: `Three-quarter front view, the WHOLE figure in frame from the top of the head to the feet with space above
+the head. A seated HIP ADDUCTION machine: padded seat and reclined backrest, two padded leg levers. The athlete
+sits back with the feet on footrests and the padded levers against the INSIDE of the knees and thighs. THIS IS THE
+END OF THE REP: both knees are PRESSED TOGETHER, touching each other in the middle, the two thighs parallel and side
+by side like a person sitting with their legs closed. The two padded levers sit along the inner thighs and have been
+squeezed together with them, so they meet in the middle too. There is NO gap between the knees. The background must be the same deep near-black dark green as the
+rest of the set, never grey. Target muscle: the inner thigh (adductors), glowing along the inside of both thighs.`
   },
   shoulderpress: {
     file: 'shoulderpress.png',
@@ -548,11 +563,15 @@ shoulders (front and side deltoids).`
   },
   cablelateral: {
     file: 'cablelateral.png',
+    ref: 'cablelateral.png',
     what: 'a single-arm cable lateral raise at the top of the raise',
-    detail: `Front view. The athlete stands side-on to a low cable pulley. The hand farther from the machine holds a
-single handle whose cable runs from the low pulley across the front of the body. That arm, elbow slightly bent, is
-raised out to the side until it is level with the shoulder. The other hand rests on the machine frame. Target
-muscle: the side deltoid of the raising arm.`
+    detail: `Three-quarter front view from the athlete's right side. The athlete stands upright with a cable machine on their
+LEFT. The RIGHT arm is raised straight out to the right side to shoulder height, elbow slightly bent, holding a
+single D-handle. The cable starts at the LOW pulley at the bottom of the machine and runs in one straight line up to
+the right hand, passing IN FRONT of the athlete's thighs and lower belly — a few centimetres in front of the body,
+never inside it. Draw the cable as a SOLID, OPAQUE dark steel line rendered ON TOP of the translucent body so it is
+obviously in front of the skin, not seen through it. The left hand rests on the machine frame.
+Target muscle: the side deltoid of the raised right arm.`
   },
   reversepecdeck: {
     file: 'reversepecdeck.png',
@@ -581,10 +600,15 @@ out in front of and above the head. Target muscle: the triceps (back of the uppe
   abcrunch: {
     file: 'abcrunch.png',
     what: 'a seated ab crunch machine in the crunched position',
-    detail: `Pure side view. The athlete sits in an abdominal crunch machine, feet hooked under the foot rollers,
-both hands holding the handles beside the head (or the chest pad pressed against the upper chest). The torso is
-curled forward and down toward the hips, spine rounded, compressing the abdomen. The machine's backrest and lever
-are visible. Target muscle: the abdominals (rectus abdominis).`
+    detail: `Pure side view. A selectorized AB CRUNCH MACHINE: a padded seat; a weight stack column behind the seat; a padded
+lever arm that comes over the top from behind and rests on the FRONT of the athlete's shoulders/upper chest, with
+two short handles at shoulder height that the athlete holds; and two padded foot rollers in front at shin height that
+the ankles hook under. There is NO overhead bar, NO pulldown bar and NO cable going up — it is not a lat pulldown.
+The athlete sits on the seat, hands on the handles at the shoulders, at the BOTTOM of the crunch: the torso is
+folded deeply forward and down, about 45 degrees from vertical, the upper back strongly rounded, the chest moving
+toward the thighs, head tucked following the spine — the lever pad has been pushed down and forward with the
+shoulders. The hips stay on the seat. The torso must clearly NOT be upright.
+Target muscle: the abdominals (rectus abdominis), strongly contracted.`
   }
 };
 
@@ -618,14 +642,41 @@ const targets = Object.entries(SET).filter(([k]) => !only.length || only.include
 
 // REF_IMAGE 可以指向一張已經生好的基準圖，重生單張時就不必為了取得基準而
 // 把整組重跑一次（也避免把已經滿意的那張洗掉）。
-let referencePath = process.env.REF_IMAGE || null;
+let referencePath = process.env.NO_STYLE_REF ? null : (process.env.REF_IMAGE || null);
 for (const [id, ex] of targets) {
   const dest = path.join(OUT, ex.file);
   const prompt = `Illustration of ${ex.what}.\n\n${ex.detail}\n\n${STYLE}`;
   const parts = [];
 
-  // 第二張之後：附上基準圖，明確要求對齊風格
-  if (referencePath && fs.existsSync(referencePath)) {
+  // 結構參考圖（真實器材照片或動作示意圖）：SET 裡寫 ref: '檔名'，用 REF_DIR 指定資料夾。
+  // 只拿來學「器材構造與人在上面的姿勢」，畫風一律跟風格基準圖。參考圖不放進 repo。
+  const structPath = ex.ref && process.env.REF_DIR ? path.join(process.env.REF_DIR, ex.ref) : null;
+  if (structPath && fs.existsSync(structPath) && referencePath && fs.existsSync(referencePath)) {
+    const mime = /\.jpe?g$/i.test(structPath) ? 'image/jpeg' : 'image/png';
+    parts.push({ inline_data: { mime_type: 'image/png', data: b64(referencePath) } });
+    parts.push({ inline_data: { mime_type: mime, data: b64(structPath) } });
+    parts.push({
+      text: `${prompt}\n\nTWO IMAGES ARE ATTACHED, WITH DIFFERENT JOBS:
+IMAGE 1 is the STYLE REFERENCE for this set. Copy ONLY its rendering: palette, translucent anatomical skin,
+muscle detail, glow, shading, background colour, figure proportions and framing. Do not copy its pose or equipment.
+IMAGE 2 is a real-world STRUCTURE REFERENCE of the equipment and movement. Copy ONLY how the machine is built
+(frame, seat, pads, levers, handles, cables and where they attach) and where the body sits and moves on it.
+Do NOT copy image 2's drawing style, colours, clothing, the person's appearance, logos, text or background.
+The result must look like it belongs to the same set as image 1.`
+    });
+  } else if (structPath && fs.existsSync(structPath)) {
+    // NO_STYLE_REF=1 時只送結構參考圖：風格基準圖有時會把自己的器材「傳染」過來（例如滑輪下拉的橫桿），
+    // 這種動作改靠文字的 STYLE 描述畫風
+    const mime = /\.jpe?g$/i.test(structPath) ? 'image/jpeg' : 'image/png';
+    parts.push({ inline_data: { mime_type: mime, data: b64(structPath) } });
+    parts.push({
+      text: `${prompt}\n\nThe attached photo is a real-world STRUCTURE REFERENCE of the equipment. Copy ONLY how the
+machine is built (frame, seat, pads, levers, handles and where they attach) and where the body sits on it. Do NOT copy
+the photo's colours, lighting, clothing, the person's appearance, logos, text or background — render everything in the
+STYLE described above, on the plain dark background.`
+    });
+  } else if (referencePath && fs.existsSync(referencePath)) {
+    // 第二張之後：附上基準圖，明確要求對齊風格
     parts.push({ inline_data: { mime_type: 'image/png', data: b64(referencePath) } });
     parts.push({
       text: `${prompt}\n\nThe attached image is the STYLE REFERENCE for this set. Match its palette, line
@@ -651,7 +702,7 @@ exercise being performed changes. Do not copy its pose.`
     const data = imageFrom(res);
     if (!data) throw new Error(res.error?.message || 'no image part in response');
     fs.writeFileSync(dest, Buffer.from(data, 'base64'));
-    if (!referencePath) referencePath = dest;
+    if (!referencePath && !process.env.NO_STYLE_REF) referencePath = dest;
     console.log(`OK   ${ex.file}  ${(fs.statSync(dest).size / 1024).toFixed(0)} KB`);
   } catch (e) {
     console.log(`FAIL ${id}: ${e.message}`);
