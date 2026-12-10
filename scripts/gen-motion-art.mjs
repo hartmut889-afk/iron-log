@@ -63,8 +63,11 @@ height just under the chin, elbows bent and pointing down and slightly forward, 
 the bar just outside the shoulders. The bar is clearly much lower than in the attached image. Legs and torso do not move.`,
     b: 'keep',
   },
-  // 槓鈴划船：從原圖改，AI 試了 6 次都幾乎不動。最後的做法是不帶參考圖、只用文字＋STYLE 生「拉到腹部」
-  // （gemini-3.1-flash-image），再把那張改成「手垂下」（gemini-3-pro-image），所以這組畫風跟靜態圖略有不同。
+  // 槓鈴划船：從原圖改，AI 試了 6 次都幾乎不動。實際做法（腳本外手動三步）：
+  //   1. 只用文字＋STYLE 生「拉到腹部」的姿勢（gemini-3.1-flash-image），畫風會跑掉
+  //   2. 把那張「換回原圖畫風、姿勢不動」：圖1=新姿勢、圖2=img/src/row.png 當畫風參考（gemini-3-pro-image）→ b
+  //   3. 再把 b 改成「手垂下」→ a
+  // 規則：任何新生的圖都必須對齊現有插畫畫風，不能直接用畫風不同的圖（使用者明確要求）。
   row: {
     a: 'keep',
     // 第一版幅度太小（使用者：完全看不出來在動），要寫出槓的具體位置和手肘角度
@@ -101,7 +104,8 @@ beside the outer thighs, elbows with a soft bend, palms facing the body. The res
   },
   pushdown: {
     // 握法一定要寫清楚：沒寫時 AI 會畫成反握（像彎舉），使用者指出是錯的。
-    // 加了握法描述、雙圖參考都還是畫成手指朝上的反握，目前先不上動圖（維持靜態圖）。
+    // 整張改握法 AI 都改不動。實際做法：把兩隻手各裁成小圖放大、單獨請 AI 重畫成正握，
+    // 選一張好的貼回右手，左手用同一張左右鏡像貼回（姿勢左右對稱），邊緣羽化。
     a: `Change ONLY the forearms and the bar: the elbows stay pinned at the sides of the torso, but the forearms
 are now bent UP so the bar is at lower-chest height, elbows at about 90 degrees. The bar is clearly much higher
 than in the attached image, and the cable from the bar to the high pulley is shorter accordingly.
