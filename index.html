@@ -292,6 +292,14 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .bigfig.one .artwrap{position:relative;width:100%;aspect-ratio:3/4;max-height:56dvh}
 .bigfig.one .artwrap svg.fig{max-height:none}
 .bigfig.one .artimg{object-fit:contain}
+.bigfig.one .motion .artimg.mb{animation:mfade var(--mdur,3.2s) ease-in-out infinite}
+@keyframes mfade{0%,22%{opacity:0}46%,72%{opacity:1}96%,100%{opacity:0}}
+.mpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mpath .mtrail{fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7;opacity:.55}
+.mpath .mhead{fill:var(--accent2);opacity:.9}
+.mpath .mdot{fill:#fff2c8;filter:url(#mglow)}
+.motion.mfail .mb,.motion.mfail .mpath,.motion.mfail .mbadge{display:none}
+.mbadge{position:absolute;left:8px;top:8px;font-size:10px;letter-spacing:.12em;color:var(--text3);background:rgba(0,0,0,.45);border-radius:99px;padding:3px 8px}
 .bigfig figcaption{font-size:10px;letter-spacing:.14em;color:var(--text3);padding-bottom:5px}
 .legend{display:flex;gap:14px;justify-content:center;padding:8px 0 2px;flex-wrap:wrap}
 .legend i{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);font-style:normal}
@@ -428,6 +436,8 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .bigfig.one .motion .artimg.mb{animation:none;opacity:1}
+  .mpath .mdot{display:none}
 }
 </style>
 
@@ -1291,6 +1301,36 @@ function artLayer(ex, opt){
     loading="lazy" decoding="async" onerror="this.remove()"></span>`;
 }
 
+/* 動圖：同一個動作的「起始姿勢 a」與「結束姿勢 b」兩張圖疊在一起，
+   b 用 CSS 動畫淡入淡出，看起來就像 GIF 在播；上面再疊一條發光軌跡，
+   亮點沿著軌跡跟圖片同步來回跑。圖都是靜態 WebP，比 GIF 小很多。
+   path 用的是 300×400 的座標（等於 3:4 圖片），從 a 的位置畫到 b 的位置。 */
+const MOTION={
+  bench:      {path:'M150 150 L150 150', dur:3.2},
+  squat:      {path:'M150 150 L150 150', dur:3.2},
+  latpulldown:{path:'M150 150 L150 150', dur:3.2},
+};
+function motionLayer(ex){
+  const m=MOTION[ex.id];
+  if(!m || ex.custom) return artLayer(ex);
+  const svg=figureSVG(ex,{});
+  const d=m.dur||3.2, pts=m.path.match(/-?[\d.]+/g).map(Number);
+  const [ex2,ey2,ex1,ey1]=[pts[pts.length-2],pts[pts.length-1],pts[pts.length-4],pts[pts.length-3]];
+  const ang=Math.atan2(ey2-ey1,ex2-ex1)*180/Math.PI;
+  return `<span class="artwrap motion" style="--mdur:${d}s">${svg}
+    <img class="artimg ma" src="img/motion/${ex.id}-a.webp" alt="${ex.n} 起始姿勢" decoding="async" onerror="this.onerror=null;this.parentNode.classList.add('mfail');this.src='img/${ex.art}.webp'">
+    <img class="artimg mb" src="img/motion/${ex.id}-b.webp" alt="${ex.n} 結束姿勢" decoding="async" onerror="this.parentNode.classList.add('mfail')">
+    <svg class="mpath" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><filter id="mglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path class="mtrail" d="${m.path}"/>
+      <path class="mhead" d="M0 0 L-12 -7 L-12 7 Z" transform="translate(${ex2} ${ey2}) rotate(${ang})"/>
+      <circle class="mdot" r="6"><animateMotion dur="${d}s" repeatCount="indefinite" path="${m.path}"
+        keyPoints="0;0;1;1;0;0" keyTimes="0;.22;.46;.72;.96;1" calcMode="spline"
+        keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></circle>
+    </svg>
+    <span class="mbadge">動態示範</span></span>`;
+}
+
 const ARROW_W=2.2;
 function figureSVG(ex, opt){
   opt=opt||{};
@@ -1381,7 +1421,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v13';
+const APP_VER='v14';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -2019,7 +2059,7 @@ function openIntro(exId,backTo){
 
   const html=`
   ${e.art
-    ? `<div class="bigfig one"><figure>${artLayer(e)}<figcaption>發力姿勢與作用肌群</figcaption></figure></div>
+    ? `<div class="bigfig one"><figure>${motionLayer(e)}<figcaption>${MOTION[e.id]?'動作軌跡與作用肌群':'發力姿勢與作用肌群'}</figcaption></figure></div>
        <div class="legend"><i><b style="background:var(--accent2)"></b>最亮處為主要發力肌群</i></div>`
     : `<div class="bigfig">
         <figure>${figureSVG(e)}<figcaption>發力姿勢</figcaption></figure>
