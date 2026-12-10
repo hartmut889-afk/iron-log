@@ -105,7 +105,7 @@ beside the outer thighs, elbows with a soft bend, palms facing the body. The res
   pushdown: {
     // 握法一定要寫清楚：沒寫時 AI 會畫成反握（像彎舉），使用者指出是錯的。
     // 正握的樣子（使用者拍照示範）：上方（槓在胸前）從正面看到「手心＋彎起的手指」，壓到底看到「手背＋指節」。
-    // 原本的靜態圖（壓到底）畫成看到手指＝錯，所以修的是 b（也同步修了 img/src/pushdown.png）；a 維持原生成結果。
+    // 原本的靜態圖（壓到底）畫成看到手指＝錯，所以 b 修成手背朝前（也同步修了 img/src/pushdown.png）；a 的手也重畫成看到手心（拿使用者的照片當手勢參考圖一起送）。
     // 修法：把右手裁成小圖放大、單獨請 AI 重畫成手背朝前，貼回；左手用同一張鏡像貼回，邊緣羽化。
     a: `Change ONLY the forearms and the bar: the elbows stay pinned at the sides of the torso, but the forearms
 are now bent UP so the bar is at lower-chest height, elbows at about 90 degrees. The bar is clearly much higher
