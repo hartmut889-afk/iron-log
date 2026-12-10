@@ -103,19 +103,16 @@ beside the outer thighs, elbows with a soft bend, palms facing the body. The res
     b: 'keep',
   },
   pushdown: {
-    // 握法一定要寫清楚：沒寫時 AI 會畫成反握（像彎舉），使用者指出是錯的。
-    // 正握的樣子（使用者拍照示範）：上方（槓在胸前）從正面看到「手心＋彎起的手指」，壓到底看到「手背＋指節」。
-    // 原本的靜態圖（壓到底）畫成看到手指＝錯，所以 b 修成手背朝前（也同步修了 img/src/pushdown.png）；a 的手也重畫成看到手心（拿使用者的照片當手勢參考圖一起送）。
-    // 修法：把右手裁成小圖放大、單獨請 AI 重畫成手背朝前，貼回；左手用同一張鏡像貼回，邊緣羽化。
-    a: `Change ONLY the forearms and the bar: the elbows stay pinned at the sides of the torso, but the forearms
-are now bent UP so the bar is at lower-chest height, elbows at about 90 degrees. The bar is clearly much higher
-than in the attached image, and the cable from the bar to the high pulley is shorter accordingly.
-GRIP — this is critical: an OVERHAND (pronated) grip, EXACTLY the same grip as in the attached image. The backs of the
-hands and the knuckles face the viewer, the palms face down toward the floor and away from the viewer, wrists straight,
-fingers wrapped over the top of the bar. It must NOT look like a curl: no palms facing up or toward the viewer.
-The rest of the body and the machine do not move.`,
+    // 12-10 改側面（使用者：側面才看得到軌跡），靜態圖 img/src/pushdown.png 也換成側面版當 b。
+    // 正握：胸前時手心朝下、壓到底時手背朝前（使用者拍照示範）。亮的是三頭肌（上臂後側）。
+    a: `Change ONLY the forearm and the bar: this is the START of the pushdown. The upper arm stays exactly where it is,
+pinned vertically against the side of the ribs with the elbow at the same spot. The elbow is now BENT to about 90 degrees,
+so the forearm sticks forward roughly horizontally and the bar is held in front of the lower chest, much higher than in the
+attached image. Overhand grip: the hand is on top of the bar, palm facing DOWN. The cable from the pulley to the bar is shorter
+accordingly. The triceps on the back of the upper arm stays the glowing muscle. The legs, torso, head and machine do not move.`,
     b: 'keep',
   },
+
 };
 
 function b64(p) { return fs.readFileSync(p).toString('base64'); }
