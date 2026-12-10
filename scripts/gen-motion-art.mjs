@@ -17,18 +17,19 @@ const TMP = '/tmp/gemmotion';
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(TMP, { recursive: true });
 
-const KEEP = `KEEP EVERYTHING ELSE PIXEL-IDENTICAL to the attached image: the same camera angle and distance,
-the same framing and figure scale, the same position of the figure in the frame, the same equipment (same bench /
-machine / barbell and plates, unchanged and in the same place), the same translucent brass anatomical style,
-the same glowing target muscle, the same flat charcoal background. The head stays a smooth featureless form.
-This image will be cross-faded with another edit of the SAME source, so anything other than the described limb
-movement must not move at all. No text, no arrows, no extra people, no extra limbs.`;
+const KEEP = `THE POSE MUST VISIBLY CHANGE — returning an image that looks the same as the attached one is a failure.
+Redraw the SAME scene at a DIFFERENT MOMENT of the movement, as described above. Keep the same camera angle and
+distance, the same figure scale and position of the feet/seat in the frame, the same equipment, the same translucent
+brass anatomical style with the glowing target muscle, and the same flat charcoal background, so the two frames can be
+cross-faded like an animation. The head stays a smooth featureless form. No text, no arrows, no extra people or limbs.`;
 
 const SET = {
   bench: {
     // 原圖是推到一半、手臂已接近伸直；試過兩次請它改成完全鎖死，模型都幾乎不動，
     // 直接沿用原圖當上方位置，配上「槓碰胸」那一格，動作幅度就很明顯了。
-    a: 'keep',
+    a: process.env.BENCH_TOP ? `Change ONLY the arms and the barbell: this is the LOCKOUT at the top of the press. Both arms are
+COMPLETELY STRAIGHT, pointing vertically up from the shoulders, elbows fully extended. The barbell is clearly HIGHER
+in the frame than in the attached image.` : 'keep',
     b: `Change ONLY the arms and the barbell: the barbell is now lowered all the way DOWN so it lightly touches
 the mid-chest, elbows bent and pointing down below the bench level at about 45 degrees from the torso. The bar is
 clearly much lower than in the attached image, resting just above the chest.`,
@@ -45,6 +46,57 @@ ends up in the upper fifth of the picture). Keep the same camera angle, scale, s
     a: `Change ONLY the arms and the bar: both arms are now reaching STRAIGHT UP overhead, elbows almost fully
 straight, hands still gripping the same wide bar, which is now high above the head near the top of the frame.
 The cable above the bar is shorter accordingly. The torso, seat, thigh pad and machine do not move.`,
+    b: 'keep',
+  },
+  // ── 第二批：8 個熱門動作 ──────────────────────────────
+  deadlift: {
+    a: `Change the pose to the START of the deadlift: the barbell now rests ON THE FLOOR in front of the shins,
+plates touching the ground. The athlete is hinged down to it — hips pushed back and lowered, knees bent, back flat
+and straight at about 45 degrees, arms hanging straight down gripping the bar just outside the knees, head in line
+with the spine. The feet stay on exactly the same spot of the ground; the body lowers toward them.`,
+    b: 'keep',
+  },
+  ohp: {
+    a: `Change ONLY the arms and the barbell: the barbell now rests at the FRONT OF THE SHOULDERS, at collarbone
+height just under the chin, elbows bent and pointing down and slightly forward, forearms vertical, hands gripping
+the bar just outside the shoulders. The bar is clearly much lower than in the attached image. Legs and torso do not move.`,
+    b: 'keep',
+  },
+  row: {
+    a: 'keep',
+    b: `Change ONLY the arms and the barbell: the athlete has now ROWED the barbell UP to the lower belly — elbows
+bent and driven back past the ribs, the bar touching the stomach just above the hips. The torso stays hinged forward
+at the same angle and the legs do not move.`,
+  },
+  // 引體向上、腿推：試了三次，AI 交回的圖幾乎沒變，先不上動圖（維持靜態圖）。
+  pullup: {
+    a: `Change the pose to a DEAD HANG at the bottom of the pull-up: the hands keep gripping the bar at exactly the
+same spot, but both arms are now COMPLETELY STRAIGHT, so the whole body hangs LOWER in the frame — the head is well
+below the bar, about an arm's length beneath it. The legs keep the same crossed shape, just lower.`,
+    b: 'keep',
+  },
+  bbcurl: {
+    a: 'keep',
+    b: `Change ONLY the forearms and the barbell: the athlete has now CURLED the barbell UP to the top — elbows stay
+pinned at the sides of the torso, forearms bent up so the bar is at upper chest height in front of the shoulders,
+palms facing up and back. The bar is clearly much higher than in the attached image. The rest of the body does not move.`,
+  },
+  legpress: {
+    a: 'keep',
+    b: `Change ONLY the legs and the sled: the athlete has now PRESSED the sled platform UP AND AWAY — both legs are
+almost straight (knees not locked), feet still flat on the platform, and the platform with its carriage has slid
+further up along its angled rails, accordingly. The seat, back, head and arms do not move.`,
+  },
+  lateral: {
+    a: `Change ONLY the arms: both arms now HANG DOWN at the sides of the body, a dumbbell in each hand resting
+beside the outer thighs, elbows with a soft bend, palms facing the body. The rest of the body does not move.`,
+    b: 'keep',
+  },
+  pushdown: {
+    a: `Change ONLY the forearms and the bar: the elbows stay pinned at the sides of the torso, but the forearms
+are now bent UP so the bar is at lower-chest height, elbows at about 90 degrees. The bar is clearly much higher
+than in the attached image, and the cable from the bar to the high pulley is shorter accordingly. The rest of the body
+and the machine do not move.`,
     b: 'keep',
   },
 };
