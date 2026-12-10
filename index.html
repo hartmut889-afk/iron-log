@@ -422,6 +422,17 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
 .maxr .w em{font-style:normal;font-size:10.5px;color:var(--text3);font-weight:500;margin-left:2px}
 .maxr .w.none{font-size:12px;color:var(--text3);font-weight:500}
 .maxr .e{font-size:10.5px;color:var(--text3);text-align:right}
+/* 選單首頁：分類格子，點進各自頁面（取代原本一整條長頁） */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 13px 13px;min-height:108px;transition:border-color .14s,background .14s;-webkit-tap-highlight-color:transparent}
+.mtile:hover{border-color:var(--line2);background:var(--raised)}
+.mtile .mi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accentDim);color:var(--accent)}
+.mtile .mt{font-size:15px;font-weight:700;color:var(--text)}
+.mtile .ms{font-size:11.5px;color:var(--text3);line-height:1.5}
+.mlinks{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mlinks a{display:flex;align-items:center;justify-content:space-between;background:var(--surface);padding:12px 13px;font-size:14px;color:var(--text);text-decoration:none}
+.mlinks a:hover{background:var(--raised)}
+.mlinks a span{color:var(--text3)}
 @media (max-width:360px){
   .dayttl{font-size:23px}
   .setrow{grid-template-columns:22px 1fr 10px 1fr 34px 22px;gap:4px}
@@ -444,7 +455,7 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
       <button class="todaybtn" id="btnToday" hidden>回到今天</button>
       <button class="iconbtn" id="btnPrev" aria-label="上一週"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button class="iconbtn" id="btnNext" aria-label="下一週"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-      <button class="iconbtn" id="btnSettings" aria-label="身體紀錄與設定"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M5 9.5c2.3.7 4.6 1 7 1s4.7-.3 7-1"/><path d="M12 10.5v4.5M9 21l1.6-6h2.8L15 21"/></svg></button>
+      <button class="iconbtn" id="btnSettings" aria-label="選單"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
     </div>
     <div class="week" id="week"></div>
   </header>
@@ -2549,7 +2560,7 @@ function wireBodySect(){
   const body=$('sheetBody');
   const bh=$('bHist'); if(bh) bh.ontoggle=()=>{ bodyHistOpen=bh.open; };
   body.querySelectorAll('[data-bv]').forEach(p=>p.onclick=()=>{ bodyView=p.dataset.bv; openSettings(); });
-  $('bAdd').onclick=()=>{
+  if($('bAdd')) $('bAdd').onclick=()=>{
     const d=$('bDate').value, wv=parseFloat($('bW').value), fv=parseFloat($('bF').value);
     if(!d){ toast('請選日期'); return; }
     const hasW=isFinite(wv)&&wv>0, hasF=isFinite(fv)&&fv>0;
@@ -2573,10 +2584,83 @@ function wireBodySect(){
   body.querySelectorAll('[data-mg]').forEach(d=>d.ontoggle=()=>{ d.open?maxOpen.add(d.dataset.mg):maxOpen.delete(d.dataset.mg); });
 }
 
+/* ── 選單：首頁是分類格子，點進各自的頁面 ──
+   menuPage 記住目前在哪一頁；頁面內的按鈕呼叫 openSettings() 只會重畫「同一頁」。
+   要回到格子首頁用 openMenu()。之後要加頁面（分享、好物推薦）：在 MENU 加一列、在 pageHTML 加一段。 */
+let menuPage=null;
+const MI={
+  body:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.6"/><path d="M5 9.5c2.3.7 4.6 1 7 1s4.7-.3 7-1"/><path d="M12 10.5v4.5M9 21l1.6-6h2.8L15 21"/></svg>',
+  rec:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>',
+  set:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+  about:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1121 12z"/></svg>'
+};
+const MENU=[
+  {k:'body',  t:'身體',      ic:'body'},
+  {k:'rec',   t:'我的紀錄',  ic:'rec'},
+  {k:'set',   t:'設定',      ic:'set'},
+  {k:'about', t:'回饋與關於', ic:'about'}
+];
+function menuSub(k){
+  if(k==='body'){
+    const lw=lastOf('w'), lf=lastOf('f');
+    if(!lw&&!lf) return '體重、體脂記錄與趨勢圖';
+    return [lw?`體重 ${dispW(lw.w)} ${u()}`:'', lf?`體脂 ${fmt(lf.f,true)}%`:''].filter(Boolean).join(' · ');
+  }
+  if(k==='rec'){
+    const ids=new Set();
+    for(const d in S.days) for(const en of S.days[d].entries) if(BYID[en.ex]&&bestOf(en.ex).w) ids.add(en.ex);
+    for(const id in S.manualMax) if(BYID[id]) ids.add(id);
+    return ids.size?`${ids.size} 個動作有最大重量`:'各動作的最大重量';
+  }
+  if(k==='set') return `${u()==='kg'?'公斤':'磅'} · ${Rest.mode()==='auto'?'自動倒數':'手動倒數'} · 備份還原${Store.ok?'':' <b style="color:var(--warnText)">（無法保存）</b>'}`;
+  if(k==='about') return '意見回饋、隱私權、支援';
+  return '';
+}
+function openMenu(){ menuPage=null; openSettings(); }
 function openSettings(){
+  if(!menuPage){
+    const html=`<div class="mgrid">${MENU.map(m=>`<button class="mtile" data-mp="${m.k}">
+        <span class="mi">${MI[m.ic]}</span><span class="mt">${m.t}</span><span class="ms">${menuSub(m.k)}</span>
+      </button>`).join('')}</div>`;
+    openSheet('選單', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
+      $('setClose').onclick=closeSheet;
+      $('sheetBody').querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{ menuPage=b.dataset.mp; openSettings(); });
+    });
+    return;
+  }
+  const keep=$('sheet').classList.contains('on')&&$('sheetTtl').dataset.mp===menuPage ? $('sheetBody').scrollTop : 0;
+  const foot=`<button class="btn gho" id="setBack">‹ 選單</button><button class="btn pri" id="setClose" style="flex:1">關閉</button>`;
+  const wireCommon=()=>{
+    $('sheetTtl').dataset.mp=menuPage;
+    $('setClose').onclick=closeSheet;
+    $('setBack').onclick=openMenu;
+    if(keep) $('sheetBody').scrollTop=keep;
+  };
+  if(menuPage==='body'){
+    openSheet('身體', bodySectHTML(), foot, ()=>{ wireCommon(); wireBodySect(); });
+    return;
+  }
+  if(menuPage==='rec'){
+    openSheet('我的紀錄', maxSectHTML(), foot, ()=>{ wireCommon(); wireBodySect(); });
+    return;
+  }
+  if(menuPage==='about'){
+    const html=(FEEDBACK_URL?FB_HTML:'')+`
+  <div class="sect">
+    <div class="secth"><span class="lbl">關於鐵日誌</span><span class="rule"></span></div>
+    <div class="mlinks">
+      <a href="privacy.html" target="_blank" rel="noopener">隱私權政策<span>›</span></a>
+      <a href="support.html" target="_blank" rel="noopener">使用說明與支援<span>›</span></a>
+    </div>
+    <div class="hintbox">鐵日誌 ${APP_VER} · 資料只存在你的裝置上，不需要帳號、沒有廣告追蹤。</div>
+  </div>`;
+    openSheet('回饋與關於', html, foot, ()=>{ wireCommon(); if($('fbOpen')) $('fbOpen').onclick=openFeedback; });
+    return;
+  }
+  // 設定：重量單位、休息計時、資料
   const total=Object.keys(S.days).length;
   const logged=Object.values(S.days).reduce((a,d)=>a+d.entries.reduce((b,e)=>b+e.sets.filter(s=>s.ok).length,0),0);
-  const html=bodySectHTML()+maxSectHTML()+`
+  const html=`
   <div class="sect">
     <div class="secth"><span class="lbl">重量單位</span><span class="rule"></span></div>
     <div class="restrow">
@@ -2614,16 +2698,9 @@ function openSettings(){
     </div>
     <input type="file" id="impInput" accept="application/json,.json" hidden>
     <div id="ioBox"></div>
-  </div>`+(FEEDBACK_URL?`
-  <div class="sect" id="fbSect">
-    <div class="secth"><span class="lbl">意見回饋</span><span class="rule"></span></div>
-    <div class="hintbox" style="margin-top:0">用起來哪裡卡、想要什麼動作或功能，都歡迎告訴我。直接在這裡填，不用跳出 App。</div>
-    <button class="btn pri" id="fbOpen" style="width:100%;margin-top:10px;padding:10px">填寫回饋（約 1 分鐘）</button>
-  </div>`:'');
-  openSheet('身體紀錄與設定', html, `<button class="btn pri" id="setClose" style="flex:1">關閉</button>`, ()=>{
-    $('setClose').onclick=closeSheet;
-    if($('fbOpen')) $('fbOpen').onclick=openFeedback;
-    wireBodySect();
+  </div>`;
+  openSheet('設定', html, foot, ()=>{
+    wireCommon();
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
     });
@@ -2657,6 +2734,12 @@ function openSettings(){
     };
   });
 }
+const FB_HTML=`
+  <div class="sect" id="fbSect">
+    <div class="secth"><span class="lbl">意見回饋</span><span class="rule"></span></div>
+    <div class="hintbox" style="margin-top:0">用起來哪裡卡、想要什麼動作或功能，都歡迎告訴我。直接在這裡填，不用跳出 App。</div>
+    <button class="btn pri" id="fbOpen" style="width:100%;margin-top:10px;padding:10px">填寫回饋（約 1 分鐘）</button>
+  </div>`;
 
 /* ═══════════════════════════════════════════════════════
    意見回饋：App 內填寫，送到作者的試算表（不經過 Google 表單頁面）
@@ -2767,7 +2850,7 @@ document.addEventListener('click',()=>fw.classList.remove('open'));
 $('miniLib').onclick=e=>{e.stopPropagation();fw.classList.remove('open');openLibrary();};
 $('miniTpl').onclick=e=>{e.stopPropagation();fw.classList.remove('open');openTemplates();};
 $('miniCopy').onclick=e=>{e.stopPropagation();fw.classList.remove('open');openCopy();};
-$('btnSettings').onclick=openSettings;
+$('btnSettings').onclick=openMenu;
 $('btnPrev').onclick=()=>{ weekAnchor=iso(addDays(parseISO(weekAnchor),-7)); sel=iso(addDays(parseISO(sel),-7)); renderAll(); };
 $('btnNext').onclick=()=>{ weekAnchor=iso(addDays(parseISO(weekAnchor),7)); sel=iso(addDays(parseISO(sel),7)); renderAll(); };
 $('btnToday').onclick=()=>{ sel=iso(new Date()); weekAnchor=sel; renderAll(); };
@@ -2800,7 +2883,7 @@ document.addEventListener('keydown',e=>{
 });
 
 $('warnAct').onclick=()=>{
-  openSettings();
+  menuPage='set'; openSettings();
   setTimeout(()=>{ const s=$('dataSect'); if(s) s.scrollIntoView({block:'start',behavior:'smooth'}); },60);
 };
 
