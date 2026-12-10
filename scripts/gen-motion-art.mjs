@@ -12,7 +12,7 @@ import path from 'node:path';
 
 const KEY = process.env.GEMINI_API_KEY || 'proxy-injected';
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3-pro-image';
-const OUT = 'img/motion/src';
+const OUT = process.env.MOTION_OUT || 'img/motion/src';
 const TMP = '/tmp/gemmotion';
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(TMP, { recursive: true });
@@ -63,12 +63,18 @@ height just under the chin, elbows bent and pointing down and slightly forward, 
 the bar just outside the shoulders. The bar is clearly much lower than in the attached image. Legs and torso do not move.`,
     b: 'keep',
   },
+  // 槓鈴划船：從原圖改，AI 試了 6 次都幾乎不動。最後的做法是不帶參考圖、只用文字＋STYLE 生「拉到腹部」
+  // （gemini-3.1-flash-image），再把那張改成「手垂下」（gemini-3-pro-image），所以這組畫風跟靜態圖略有不同。
   row: {
     a: 'keep',
-    b: `Change ONLY the arms and the barbell: the athlete has now ROWED the barbell UP to the lower belly — elbows
-bent and driven back past the ribs, the bar touching the stomach just above the hips. The torso stays hinged forward
-at the same angle and the legs do not move.`,
+    // 第一版幅度太小（使用者：完全看不出來在動），要寫出槓的具體位置和手肘角度
+    b: `Change ONLY the arms and the barbell: this is the TOP of the row. The barbell has been PULLED UP all the way
+until it TOUCHES THE BELLY just below the ribs. The elbows are sharply bent at about 90 degrees and driven far back and
+UP, pointing behind the torso, higher than the back. The forearms hang vertically under the bar. The bar has travelled
+a long way: it is now roughly at the height of the hips, much higher than the knees where it hangs in the attached
+image. The torso stays hinged forward at the same angle and the legs do not move.`,
   },
+
   // 引體向上、腿推：試了三次，AI 交回的圖幾乎沒變，先不上動圖（維持靜態圖）。
   pullup: {
     a: `Change the pose to a DEAD HANG at the bottom of the pull-up: the hands keep gripping the bar at exactly the
@@ -94,10 +100,15 @@ beside the outer thighs, elbows with a soft bend, palms facing the body. The res
     b: 'keep',
   },
   pushdown: {
+    // 握法一定要寫清楚：沒寫時 AI 會畫成反握（像彎舉），使用者指出是錯的。
+    // 加了握法描述、雙圖參考都還是畫成手指朝上的反握，目前先不上動圖（維持靜態圖）。
     a: `Change ONLY the forearms and the bar: the elbows stay pinned at the sides of the torso, but the forearms
 are now bent UP so the bar is at lower-chest height, elbows at about 90 degrees. The bar is clearly much higher
-than in the attached image, and the cable from the bar to the high pulley is shorter accordingly. The rest of the body
-and the machine do not move.`,
+than in the attached image, and the cable from the bar to the high pulley is shorter accordingly.
+GRIP — this is critical: an OVERHAND (pronated) grip, EXACTLY the same grip as in the attached image. The backs of the
+hands and the knuckles face the viewer, the palms face down toward the floor and away from the viewer, wrists straight,
+fingers wrapped over the top of the bar. It must NOT look like a curl: no palms facing up or toward the viewer.
+The rest of the body and the machine do not move.`,
     b: 'keep',
   },
 };
