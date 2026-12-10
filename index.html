@@ -294,7 +294,7 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .bigfig.one .artimg{object-fit:contain}
 .bigfig.one .motion .artimg.mb{animation:mfade var(--mdur,3.2s) ease-in-out infinite}
 @keyframes mfade{0%,22%{opacity:0}46%,72%{opacity:1}96%,100%{opacity:0}}
-.mpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.motion svg.mpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;max-height:none}
 .mpath .mtrail{fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7;opacity:.55}
 .mpath .mhead{fill:var(--accent2);opacity:.9}
 .mpath .mdot{fill:#fff2c8;filter:url(#mglow)}
@@ -1306,9 +1306,9 @@ function artLayer(ex, opt){
    亮點沿著軌跡跟圖片同步來回跑。圖都是靜態 WebP，比 GIF 小很多。
    path 用的是 300×400 的座標（等於 3:4 圖片），從 a 的位置畫到 b 的位置。 */
 const MOTION={
-  bench:      {path:'M150 150 L150 150', dur:3.2},
-  squat:      {path:'M150 150 L150 150', dur:3.2},
-  latpulldown:{path:'M150 150 L150 150', dur:3.2},
+  bench:      {path:'M246 110 L248 160', dur:3.2},          // 右手握槓處：推到上方 → 槓放到胸口
+  squat:      {path:'M214 194 Q230 220 242 248', dur:3.4},   // 臀部旁：站直 → 往後往下坐到底
+  latpulldown:{path:'M264 58 L264 126', dur:3.2},           // 右手：手臂伸直在頭上 → 槓拉到上胸
 };
 function motionLayer(ex){
   const m=MOTION[ex.id];
