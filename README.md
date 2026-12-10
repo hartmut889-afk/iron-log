@@ -93,3 +93,12 @@ Everkinetic 動作圖），用 `REF_DIR` 一起送進去，只讓模型學「機
 ## 授權
 
 MIT
+
+## 上架商店用的圖示與截圖
+
+```bash
+node scripts/store-assets.mjs
+```
+
+會在 `store/` 產生 App Store 圖示（1024×1024）、Google Play 圖示（512×512）、iPhone 6.9 吋截圖（1290×2796）與 Google Play 手機截圖（1080×1920）。
+截圖用示範資料拍，App 畫面有改時重跑一次即可。圖示的原始檔是 `icons/store-icon.svg`。
