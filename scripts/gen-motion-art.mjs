@@ -25,8 +25,9 @@ cross-faded like an animation. The head stays a smooth featureless form. No text
 
 const SET = {
   bench: {
-    // 原圖是推到一半、手臂已接近伸直；試過兩次請它改成完全鎖死，模型都幾乎不動，
-    // 直接沿用原圖當上方位置，配上「槓碰胸」那一格，動作幅度就很明顯了。
+    // 上方那格：gemini-3-pro-image 改不動，要用
+    //   BENCH_TOP=1 GEMINI_IMAGE_MODEL=gemini-3.1-flash-image node scripts/gen-motion-art.mjs bench --only=a
+    // 不帶 BENCH_TOP 則沿用原圖（推到一半的位置）。其他動作改不動時也可以換這個模型試。
     a: process.env.BENCH_TOP ? `Change ONLY the arms and the barbell: this is the LOCKOUT at the top of the press. Both arms are
 COMPLETELY STRAIGHT, pointing vertically up from the shoulders, elbows fully extended. The barbell is clearly HIGHER
 in the frame than in the attached image.` : 'keep',
