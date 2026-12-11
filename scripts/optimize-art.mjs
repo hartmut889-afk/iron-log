@@ -1,5 +1,6 @@
 // 把 img/src/*.png 縮成 600×800 的 WebP 放進 img/。
 //   node scripts/optimize-art.mjs [quality]
+//   動圖：SRC_DIR=img/motion/src OUT_DIR=img/motion node scripts/optimize-art.mjs
 //
 // 這個環境沒有 cwebp / ImageMagick / sharp，但有 Chromium，
 // 所以直接借瀏覽器的 canvas 編碼器：畫上去再 toDataURL('image/webp', q)。
@@ -7,8 +8,8 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SRC = 'img/src';
-const OUT = 'img';
+const SRC = process.env.SRC_DIR || 'img/src';
+const OUT = process.env.OUT_DIR || 'img';
 const W = 600, H = 800;
 const Q = Number(process.argv[2] || 0.82);
 

@@ -324,6 +324,14 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .bigfig.one .artwrap{position:relative;width:100%;aspect-ratio:3/4;max-height:56dvh}
 .bigfig.one .artwrap svg.fig{max-height:none}
 .bigfig.one .artimg{object-fit:contain}
+.bigfig.one .motion .artimg.mb{animation:mfade var(--mdur,3.2s) ease-in-out infinite}
+@keyframes mfade{0%,22%{opacity:0}46%,72%{opacity:1}96%,100%{opacity:0}}
+.motion svg.mpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;max-height:none}
+.mpath .mtrail{fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7;opacity:.55}
+.mpath .mhead{fill:var(--accent2);opacity:.9}
+.mpath .mdot{fill:#fff2c8;filter:url(#mglow)}
+.motion.mfail .mb,.motion.mfail .mpath,.motion.mfail .mbadge{display:none}
+.mbadge{position:absolute;left:8px;top:8px;font-size:10px;letter-spacing:.12em;color:var(--text3);background:rgba(0,0,0,.45);border-radius:99px;padding:3px 8px}
 .bigfig figcaption{font-size:10px;letter-spacing:.14em;color:var(--text3);padding-bottom:5px}
 .legend{display:flex;gap:14px;justify-content:center;padding:8px 0 2px;flex-wrap:wrap}
 .legend i{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);font-style:normal}
@@ -471,6 +479,8 @@ ul.bad li::before{content:"×";color:#D2705E;font-weight:700;text-align:center;p
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .bigfig.one .motion .artimg.mb{animation:none;opacity:1}
+  .mpath .mdot{display:none}
 }
 </style>
 
@@ -1330,8 +1340,95 @@ function artLayer(ex, opt){
   const svg = figureSVG(ex, opt);
   if(!ex.art) return svg;
   const cls = 'artimg' + (opt.small ? ' sm' : '');
-  return `<span class="artwrap">${svg}<img class="${cls}" src="img/${ex.art}.webp" alt="${ex.n} 動作示意"
+  return `<span class="artwrap">${svg}<img class="${cls}" src="img/${ex.art}.webp?v=${ART_V}" alt="${ex.n} 動作示意"
     loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+}
+
+/* 動圖：同一個動作的「起始姿勢 a」與「結束姿勢 b」兩張圖疊在一起，
+   b 用 CSS 動畫淡入淡出，看起來就像 GIF 在播；上面再疊一條發光軌跡，
+   亮點沿著軌跡跟圖片同步來回跑。圖都是靜態 WebP，比 GIF 小很多。
+   path 用的是 300×400 的座標（等於 3:4 圖片），從 a 的位置畫到 b 的位置。 */
+const MOTION={
+  bench:      {path:'M236 74 L234 164', dur:3.2},             // 右手：推到頂（手臂打直）→ 槓放到胸口
+  squat:      {path:'M165 165 Q178 195 195 218', dur:3.4},    // 臀部旁：站直 → 往後往下坐到底
+  latpulldown:{path:'M264 58 L264 126', dur:3.2},             // 右手：手臂伸直在頭上 → 槓拉到上胸
+  deadlift:   {path:'M70 196 L104 188', dur:3.2},             // 臀部：髖往後折 → 髖往前推、站直
+  ohp:        {path:'M214 128 L214 54', dur:3.2},             // 右手：槓在肩前 → 推過頭頂
+  row:        {path:'M114 230 L126 190', dur:3.0},            // 手：槓垂在大腿前 → 拉到腹部
+  pushdown:   {path:'M168 168 Q166 214 128 228', dur:3.0},     // 側面，手：前臂水平、槓在胸前 → 以手肘為軸往下壓到大腿前
+  bbcurl:     {path:'M240 250 Q254 190 240 126', dur:3.0},    // 右手：手臂垂直 → 彎舉到胸前（弧線）
+  lateral:    {path:'M212 206 Q270 180 266 92', dur:3.0},     // 右手啞鈴：垂在身側 → 抬到與肩同高（弧線）
+  inclinedb:  {path:'M150 62 L180 136', dur:3.0},
+  dbfly:      {path:'M212 72 Q258 90 266 150', dur:3.0},
+  cablefly:   {path:'M262 178 Q230 228 166 222', dur:3.0},
+  pecdeck:    {path:'M280 172 Q230 140 168 145', dur:3.0},
+  dbrow:      {path:'M150 248 Q120 210 106 162', dur:3.0},
+  cablerow:   {path:'M95 180 L140 176', dur:3.0},
+  straightarm:{path:'M126 48 Q92 150 138 232', dur:3.0},
+  rdl:        {path:'M124 188 L74 176', dur:3.0},
+  lunge:      {path:'M200 215 L168 262', dur:3.0},
+  legext:     {path:'M214 296 Q250 260 248 212', dur:3.0},
+  splitsquat: {path:'M112 216 L102 262', dur:3.0},
+  glutekickback:{path:'M85 295 Q40 290 22 238', dur:3.0},
+  hacksquat:  {path:'M250 62 L222 92', dur:3.0},
+  smithsquat: {path:'M232 92 L232 126', dur:3.0},
+  dbpress:    {path:'M232 100 L200 36', dur:3.0},
+  frontraise: {path:'M218 296 Q262 220 244 116', dur:3.0},
+  reardelt:   {path:'M200 226 Q262 200 262 108', dur:3.0},
+  shoulderpress:{path:'M240 100 L240 42', dur:3.0},
+  cablelateral:{path:'M152 268 Q260 230 266 64', dur:3.0},
+  dbcurl:     {path:'M245 322 Q288 220 226 116', dur:3.0},
+  hammer:     {path:'M245 322 Q288 220 235 116', dur:3.0},
+  preacher:   {path:'M250 228 Q268 160 218 118', dur:3.0},
+  cablecurl:  {path:'M156 206 Q200 160 172 98', dur:3.0},
+  cableohtri: {path:'M140 92 Q195 50 244 84', dur:3.0},
+  hanglegraise:{path:'M92 380 Q230 360 272 236', dur:3.0},
+  abcrunch:   {path:'M230 130 Q245 152 240 180', dur:3.0},
+  backext:    {path:'M255 265 Q292 160 245 62', dur:3.0},
+  cablecrunch:{path:'M208 132 Q242 170 240 222', dur:3.0},
+  russian:    {path:'M240 255 Q150 205 55 250', dur:3.0},
+  abwheel:    {path:'M72 118 Q58 150 62 186', dur:3.0},
+  assistpullup:{path:'M140 95 L140 32', dur:3.0},
+  legcurl:    {path:'M48 262 Q68 302 110 292', dur:3.0},
+  reversepecdeck:{path:'M160 138 Q220 118 270 140', dur:3.0},
+  pullup:     {path:'M150 150 L150 58', dur:3.0},
+  legpress:   {path:'M240 140 L250 90', dur:3.0},
+  dips:       {path:'M180 200 L176 250', dur:3.0},
+  pushup:     {path:'M150 140 L150 190', dur:3.0},
+  facepull:   {path:'M272 160 Q262 110 220 116', dur:3.0},
+  bss:        {path:'M120 220 L130 262', dur:3.0},
+  hipthrust:  {path:'M150 262 L150 214', dur:3.0},
+  ohtri:      {path:'M135 80 L135 25', dur:3.0},
+  chestpress: {path:'M195 180 L255 180', dur:3.0},
+  shrug:      {path:'M190 118 L190 96', dur:3.0},
+  skull:      {path:'M262 120 Q250 150 232 160', dur:3.0},
+  hipabduction:{path:'M178 222 L236 214', dur:3.0},
+  hipadduction:{path:'M232 220 L176 214', dur:3.0},
+  calfraise:  {path:'M110 336 L112 314', dur:3.0},
+  frontsquat: {path:'M140 80 L140 145', dur:3.0},
+  machinerow: {path:'M232 148 L142 156', dur:3.0},
+};
+/* 圖片換新時把 ART_V 加一，讓手機不要繼續顯示舊圖 */
+const ART_V=30;
+function motionLayer(ex){
+  const m=MOTION[ex.id];
+  if(!m || ex.custom) return artLayer(ex);
+  const svg=figureSVG(ex,{});
+  const d=m.dur||3.2, pts=m.path.match(/-?[\d.]+/g).map(Number);
+  const [ex2,ey2,ex1,ey1]=[pts[pts.length-2],pts[pts.length-1],pts[pts.length-4],pts[pts.length-3]];
+  const ang=Math.atan2(ey2-ey1,ex2-ex1)*180/Math.PI;
+  return `<span class="artwrap motion" style="--mdur:${d}s">${svg}
+    <img class="artimg ma" src="img/motion/${ex.id}-a.webp?v=${ART_V}" alt="${ex.n} 起始姿勢" decoding="async" onerror="this.onerror=null;this.parentNode.classList.add('mfail');this.src='img/${ex.art}.webp'">
+    <img class="artimg mb" src="img/motion/${ex.id}-b.webp?v=${ART_V}" alt="${ex.n} 結束姿勢" decoding="async" onerror="this.parentNode.classList.add('mfail')">
+    <svg class="mpath" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><filter id="mglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <path class="mtrail" d="${m.path}"/>
+      <path class="mhead" d="M0 0 L-12 -7 L-12 7 Z" transform="translate(${ex2} ${ey2}) rotate(${ang})"/>
+      <circle class="mdot" r="6"><animateMotion dur="${d}s" repeatCount="indefinite" path="${m.path}"
+        keyPoints="0;0;1;1;0;0" keyTimes="0;.22;.46;.72;.96;1" calcMode="spline"
+        keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></circle>
+    </svg>
+    <span class="mbadge">動態示範</span></span>`;
 }
 
 const ARROW_W=2.2;
@@ -1424,7 +1521,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v13';
+const APP_VER='v14';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -2099,7 +2196,7 @@ function openIntro(exId,backTo){
 
   const html=`
   ${e.art
-    ? `<div class="bigfig one"><figure>${artLayer(e)}<figcaption>發力姿勢與作用肌群</figcaption></figure></div>
+    ? `<div class="bigfig one"><figure>${motionLayer(e)}<figcaption>${MOTION[e.id]?'動作軌跡與作用肌群':'發力姿勢與作用肌群'}</figcaption></figure></div>
        <div class="legend"><i><b style="background:var(--accent2)"></b>最亮處為主要發力肌群</i></div>`
     : `<div class="bigfig">
         <figure>${figureSVG(e)}<figcaption>發力姿勢</figcaption></figure>
