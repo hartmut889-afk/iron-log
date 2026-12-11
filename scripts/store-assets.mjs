@@ -5,19 +5,32 @@
 // 輸出到 store/：
 //   icon-1024.png            App Store 圖示（1024×1024，不透明）
 //   icon-512-play.png        Google Play 圖示（512×512）
-//   ios/*.png                iPhone 6.9 吋截圖（1290×2796）
+//   ios/*.png                iPhone 6.9 吋截圖（1290×2796），共 6 張
 //   android/*.png            Google Play 手機截圖（1080×1920，9:16）
 //
 // 截圖用的是示範資料，只存在這個腳本開的瀏覽器裡，不會動到任何人的真實紀錄。
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-import { readFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, join } from 'node:path';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, extname, normalize } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'store');
-const appUrl = pathToFileURL(join(root, 'index.html')).href;
+
+// 用本機小伺服器開 App（直接開檔案的話，分享圖的畫布會被瀏覽器擋住不能輸出）
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const server = createServer((req, res) => {
+  const path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^([.][.][/\\])+/, '');
+  const file = join(root, path.endsWith('/') ? path + 'index.html' : path);
+  if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+  res.end(readFileSync(file));
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const appUrl = `http://127.0.0.1:${server.address().port}/index.html`;
 
 // 每組尺寸：CSS 寬高 × 3 倍像素密度
 const SIZES = [
@@ -27,7 +40,7 @@ const SIZES = [
 
 // 在 App 裡塞進「練了一陣子」的示範資料
 function seedDemo() {
-  /* global S, TPL_SEED, mkTemplate, cloneEntry, iso, save */
+  /* global S, cloneEntry, iso, save */
   const today = new Date();
   const day = n => { const d = new Date(today); d.setDate(d.getDate() + n); return iso(d); };
   const base = { bench: 60, inclinedb: 22, ohp: 40, lateral: 8, pushdown: 25,
@@ -67,7 +80,9 @@ const shots = [
   { name: '1-day', go: async () => {} },
   { name: '2-calendar', go: async p => { await p.click('#monthLbl'); } },
   { name: '3-exercise', go: async p => { await p.evaluate(() => openIntro('bench')); } },
-  { name: '4-body', go: async p => { await p.click('#btnSettings'); } },
+  { name: '4-share', go: async p => { await p.evaluate(() => openShare(iso(new Date()))); } },
+  { name: '5-records', go: async p => { await p.evaluate(() => { menuPage = 'rec'; openSettings(); }); } },
+  { name: '6-body', go: async p => { await p.evaluate(() => { menuPage = 'body'; openSettings(); }); } },
 ];
 
 const browser = await chromium.launch();
@@ -93,12 +108,13 @@ try {
       await page.reload();
       await page.waitForTimeout(400);
       await shot.go(page);
-      await page.waitForTimeout(700); // 等動畫與插畫載入
+      await page.waitForTimeout(1500); // 等動畫、插畫與分享圖產生
       await page.screenshot({ path: join(out, s.dir, shot.name + '.png') });
     }
     await ctx.close();
   }
 } finally {
   await browser.close();
+  server.close();
 }
 console.log('完成：store/ 底下的圖示與截圖');
