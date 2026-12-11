@@ -225,7 +225,7 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .bgt.mine b{font-size:20px;line-height:1}
 .bgt span{font-size:10px;line-height:1.4;color:#E9E3D8;text-align:center}
 .shareprev.checker{background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/24px 24px}
-.shareprev{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.shareprev{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.25)}
 
 /* ── FAB ─────────────────────────────────────────────── */
 .fabwrap{position:fixed;right:max(16px,calc(50vw - 244px));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:9px;
@@ -2515,6 +2515,7 @@ function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c
 
 /* 三種樣式：photo 照片背景（IG 限動 9:16，可換成自己的照片）、sticker 透明貼紙（貼到 IG 限動上）、receipt 收據。
    照片只在手機上畫圖用，不會上傳、也不會存進紀錄。選擇記在 S.settings.shareStyle。 */
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const SHARE_STYLES=[{k:'photo',n:'照片背景'},{k:'sticker',n:'透明貼紙'},{k:'receipt',n:'收據'}];
 let sharePhoto=null;   // 使用者這次選的照片（Image），關掉 App 就不見
 /* 內建背景（不想放自己照片的人用）：img/bg/<k>.webp 為 1080 寬大圖，<k>-s.webp 為選單縮圖 */
@@ -2671,6 +2672,7 @@ const SHARE_SIZE={photo:[1080,1920], sticker:[1000,1180], receipt:[1080,1350]};
 async function drawShareCard(k,style){
   if(!SHARE_SIZE[style]) style='photo';
   let [W,H]=SHARE_SIZE[style];
+  if(style==='receipt'){ const n=Math.min(7,shareRows(k).length); H=Math.min(1350,Math.max(1000,930+n*78+(shareRows(k).length>7?40:0))); }  // 收據長度跟著動作數，不留大片空白
   if(style==='sticker'){ const n=Math.min(5,shareRows(k).length); H=Math.round(720+n*68+(shareRows(k).length>5?34:0)); }  // 貼紙高度跟著動作數，不留空白
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   try{ await document.fonts.ready; }catch(_){}
@@ -2701,8 +2703,9 @@ async function openShare(k){
         const on=!sharePhoto&&(b==='art'?!SHARE_BGS.includes(S.settings.shareBg):S.settings.shareBg===b);
         return `<button class="bgt ${on?'on':''}" data-bg="${b}" aria-label="背景">${b==='art'?`<span>${n}</span>`:`<img src="img/bg/${b}-s.webp" alt="">`}</button>`;
       }).join('')}</div><input type="file" id="shFile" accept="image/*" hidden>`:''}
-    ${tip?`<div class="hintbox">${tip}</div>`:''}`,
-    `${canCopy?'<button class="btn" id="shCopy">複製貼紙</button>':''}<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
+    ${tip?`<div class="hintbox">${tip}</div>`:''}
+    <div class="hintbox">${IS_IOS?'📥 iPhone 存圖：按「存到相簿」後，在跳出的選單選<b>「儲存影像」</b>就會存進照片。也可以直接長按上面的圖片 → 加入照片。':'📥 按「存到相簿」會存進手機的 Download 資料夾，相簿 App 裡就找得到。'}</div>`,
+    `${canCopy?'<button class="btn" id="shCopy">複製貼紙</button>':''}<button class="btn gho" id="shSave">存到相簿</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
       $('sheetBody').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{ S.settings.shareStyle=b.dataset.ss; save(); openShare(k); });
       if($('shPick')){
         $('shPick').onclick=()=>$('shFile').click();
@@ -2714,7 +2717,18 @@ async function openShare(k){
         };
       }
       $('sheetBody').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{ sharePhoto=null; S.settings.shareBg=b.dataset.bg; save(); openShare(k); });
-      $('shSave').onclick=()=>{ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); toast('已儲存圖片'); };
+      /* 存到相簿：網頁沒辦法直接寫進相簿。
+         iPhone 的下載會進「檔案」App 而不是「照片」，所以改叫出分享選單，選「儲存影像」才會進照片；
+         Android 的下載會進 Download 資料夾，相簿 App 會自動看到。 */
+      $('shSave').onclick=async()=>{
+        if(IS_IOS&&canFile){
+          try{ await navigator.share({files:[file]}); }
+          catch(err){ if(err&&err.name!=='AbortError') toast('沒有成功，可以改成長按圖片 → 加入照片'); }
+          return;
+        }
+        const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+        toast(IS_IOS?'已存到「檔案」App。想放進照片，請長按上面的圖片 → 加入照片':'已存到相簿（手機的 Download 資料夾）');
+      };
       if(canCopy) $('shCopy').onclick=async()=>{
         try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('已複製！打開 IG 限動，長按畫面選「貼上」'); }
         catch(_){ toast('複製失敗，請改用「儲存圖片」'); }
