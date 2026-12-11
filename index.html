@@ -2478,102 +2478,194 @@ function shareRows(k){
     return {e, n:done.length, top, pr: top.kg>0 && pb>0 && top.kg>pb};
   }).filter(Boolean);
 }
-async function drawShareCard(k){
-  const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
-  const c=cv.getContext('2d');
-  const SANS='-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
-  const SERIF='"Songti TC","Noto Serif TC","Source Han Serif TC",Georgia,serif';
-  const MONO='ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace';
-  const BG='#141412', SURF='#211F1C', LINE='#36322C', TX='#F2EDE4', TX2='#B9B1A4', TX3='#857D70', ACC='#E5A44C', OK='#7FA35A';
-  const rr=(x,y,w,h,r)=>{ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); };
-  c.fillStyle=BG; c.fillRect(0,0,W,H);
-  // 頂部細線＋品牌
-  c.fillStyle=ACC; c.fillRect(0,0,W,10);
-  c.textBaseline='alphabetic';
-  c.fillStyle=ACC; c.font=`700 34px ${SANS}`; c.fillText('鐵日誌',72,104);
-  const bw=c.measureText('鐵日誌').width;
-  c.fillStyle=TX3; c.font=`600 24px ${SANS}`; c.fillText('IRON LOG',72+bw+18,104);
-  c.font=`700 34px ${SANS}`;
-  // 日期
-  const d=parseISO(k);
-  c.fillStyle=TX; c.font=`700 92px ${SERIF}`; c.fillText(`${d.getMonth()+1} 月 ${d.getDate()} 日`,72,222);
-  c.fillStyle=TX2; c.font=`500 32px ${SANS}`; c.fillText(`${d.getFullYear()} · 星期${WD[d.getDay()]}`,72,276);
-  // 部位標籤
-  const dd=dayOf(k);
+/* 三種樣式：poster 海報（插畫大圖＋大數字）、mag 雜誌（米白底、襯線字）、receipt 收據（白紙收據）。
+   使用者在分享畫面切換，選擇記在 S.settings.shareStyle。 */
+const SHARE_STYLES=[{k:'poster',n:'海報'},{k:'mag',n:'雜誌'},{k:'receipt',n:'收據'}];
+async function shareData(k){
+  const dd=dayOf(k), d=parseISO(k), rows=shareRows(k);
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
-  let px=72; c.font=`700 28px ${SANS}`;
-  for(const p of parts){ const t=PARTS[p].n, w=c.measureText(t).width+40;
-    c.fillStyle=PARTS[p].c+'33'; rr(px,306,w,50,25); c.fill();
-    c.fillStyle=PARTS[p].c; c.fillText(t,px+20,341); px+=w+12; }
-  // 三格數字
-  const rows=shareRows(k);
-  const setsDone=dd.entries.reduce((a,e)=>a+e.sets.filter(s=>s.ok&&!s.warm).length,0);
-  let vol=0; dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
-  const stats=[[String(rows.length),'個動作'],[String(setsDone),'組完成'],[fmt(toU(vol)),u()+' 總量']];
-  const sw=(W-144-24)/3;
-  stats.forEach(([v,l],i)=>{ const x=72+i*(sw+12);
-    c.fillStyle=SURF; rr(x,388,sw,150,22); c.fill(); c.strokeStyle=LINE; c.lineWidth=2; c.stroke();
-    c.fillStyle=TX; c.font=`700 60px ${MONO}`; c.fillText(v,x+28,470);
-    c.fillStyle=TX3; c.font=`500 26px ${SANS}`; c.fillText(l,x+28,512); });
-  // 動作清單
-  const show=rows.slice(0,6), more=rows.length-show.length;
-  const imgs=await Promise.all(show.map(r=>r.e.art?loadImg(`img/${r.e.art}.webp`):Promise.resolve(null)));
-  let y=578; const rowH=96;
-  show.forEach((r,i)=>{
-    const im=imgs[i];
-    c.fillStyle=SURF; rr(72,y,W-144,rowH-12,18); c.fill();
-    let tx=100;
-    if(im){ c.save(); rr(84,y+8,68,68,12); c.clip();
-      const sc=Math.max(68/im.width,68/im.height), iw=im.width*sc, ih=im.height*sc;
-      c.drawImage(im,84+(68-iw)/2,y+8+(68-ih)/2,iw,ih); c.restore(); tx=172; }
-    else { c.fillStyle=PARTS[r.e.part].c; c.beginPath(); c.arc(104,y+42,9,0,Math.PI*2); c.fill(); tx=130; }
-    c.fillStyle=TX; c.font=`700 34px ${SANS}`;
-    let name=r.e.n; while(c.measureText(name).width>430&&name.length>2) name=name.slice(0,-1);
-    if(name!==r.e.n) name+='…';
-    c.fillText(name,tx,y+54);
-    if(r.pr){ const nx=tx+c.measureText(name).width+16; c.fillStyle=ACC+'33'; rr(nx,y+22,98,42,21); c.fill();
-      c.fillStyle=ACC; c.font=`700 24px ${SANS}`; c.fillText('新紀錄',nx+14,y+51); }
-    const ru=r.e.unitReps||'下';
-    const right=r.top.kg?`${dispW(r.top.kg)}${u()} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`;
-    c.textAlign='right';
-    c.fillStyle=TX; c.font=`700 34px ${MONO}`; c.fillText(right,W-100,y+50);
-    c.fillStyle=TX3; c.font=`500 22px ${SANS}`; c.fillText(`${r.n} 組`,W-100,y+76);
-    c.textAlign='left';
-    y+=rowH;
-  });
-  if(more>0){ c.fillStyle=TX3; c.font=`500 26px ${SANS}`; c.fillText(`還有 ${more} 個動作`,100,y+24); }
-  // 每週目標
-  // 分享的是本週的某天才顯示連續週數；分享以前的日子就顯示「那週」練了幾天
+  let setsDone=0, vol=0;
+  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ setsDone++; const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
   const isNow=iso(weekStart(k))===iso(weekStart(iso(new Date())));
-  const g=weekGoal(), wn=weekCount(weekStart(k)), st=isNow?weekStreak():0;
-  const gy=1160;
-  c.strokeStyle=LINE; c.lineWidth=2; c.beginPath(); c.moveTo(72,gy-40); c.lineTo(W-72,gy-40); c.stroke();
-  for(let i=0;i<g;i++){ c.fillStyle=i<wn?OK:LINE; c.beginPath(); c.arc(90+i*36,gy+10,12,0,Math.PI*2); c.fill(); }
-  c.fillStyle=TX2; c.font=`500 30px ${SANS}`;
-  c.fillText(`${isNow?'本週':'那週'}${wn>=g?'目標達成 ':' '}${wn}/${g} 天`,90+g*36+8,gy+21);
-  if(st){ c.textAlign='right'; c.fillStyle=ACC; c.font=`700 32px ${SANS}`; c.fillText(`🔥 連續 ${st} 週`,W-72,gy+21); c.textAlign='left'; }
+  const nth=Object.keys(S.days).filter(x=>x<=k&&trainedDay(x)).length;   // 第幾次訓練
+  const hero=rows.find(r=>r.pr&&r.e.art)||rows.find(r=>r.e.art)||null;
+  const imgs={};
+  await Promise.all(rows.map(async r=>{ if(r.e.art) imgs[r.e.id]=await loadImg(`img/${r.e.art}.webp`); }));
+  return {k,d,rows,parts,setsDone,vol,nth,hero,imgs,isNow,
+    g:weekGoal(), wn:weekCount(weekStart(k)), st:isNow?weekStreak():0};
+}
+const FONT={
+  sans:'-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif',
+  serif:'"Songti TC","Noto Serif TC","Source Han Serif TC",Georgia,serif',
+  mono:'ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace'
+};
+function topSetTxt(r,sep){ const ru=r.e.unitReps||'下';
+  return r.top.kg?`${dispW(r.top.kg)}${sep||' '}${u()} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
+function fitTxt(c,t,max){ if(c.measureText(t).width<=max) return t; while(t.length>1&&c.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); }
+
+function drawPoster(c,D,W,H){
+  const BG='#12170F', TX='#F4EFE6', TX2='#BDB5A6', TX3='#8A8476', ACC='#E5A44C', OK='#8DB262';
+  c.fillStyle=BG; c.fillRect(0,0,W,H);
+  const im=D.hero&&D.imgs[D.hero.e.id];
+  if(im){
+    const ih=1060, iw=ih*im.width/im.height, ix=W-iw+90;
+    c.drawImage(im,ix,-10,iw,ih);
+    let g=c.createLinearGradient(ix,0,ix+340,0); g.addColorStop(0,BG); g.addColorStop(1,BG+'00');
+    c.fillStyle=g; c.fillRect(ix,0,340,ih);
+    g=c.createLinearGradient(0,620,0,1050); g.addColorStop(0,BG+'00'); g.addColorStop(1,BG);
+    c.fillStyle=g; c.fillRect(0,620,W,440);
+  }
+  c.textBaseline='alphabetic';
+  c.fillStyle=ACC; c.font=`800 30px ${FONT.sans}`; c.fillText('鐵日誌',72,110);
+  c.fillStyle=TX3; c.font=`600 22px ${FONT.mono}`; c.fillText('IRON LOG',72,146);
+  const mm=String(D.d.getMonth()+1).padStart(2,'0'), dd=String(D.d.getDate()).padStart(2,'0');
+  c.fillStyle=TX; c.font=`700 64px ${FONT.mono}`; c.fillText(`${mm}.${dd}`,72,262);
+  c.fillStyle=TX2; c.font=`600 28px ${FONT.sans}`; c.fillText(`星期${WD[D.d.getDay()]} · 第 ${D.nth} 次訓練`,72,310);
+  c.fillStyle=TX3; c.font=`600 26px ${FONT.sans}`; c.fillText('今日訓練總量',72,470);
+  const vt=Math.round(toU(D.vol)).toLocaleString('en-US');
+  let fs=190; c.font=`800 ${fs}px ${FONT.mono}`; while(c.measureText(vt).width>640&&fs>90){ fs-=10; c.font=`800 ${fs}px ${FONT.mono}`; }
+  c.save(); c.shadowColor='rgba(0,0,0,.55)'; c.shadowBlur=30; c.fillStyle=TX; c.fillText(vt,64,470+fs*0.95); c.restore();
+  const vw=c.measureText(vt).width;
+  c.fillStyle=ACC; c.font=`800 44px ${FONT.mono}`; c.fillText(u().toUpperCase(),72+vw+14,470+fs*0.95);
+  c.fillStyle=TX2; c.font=`600 30px ${FONT.sans}`;
+  c.fillText(`${D.rows.length} 個動作 · ${D.setsDone} 組 · ${D.parts.map(p=>PARTS[p].n).join(' ')}`,72,470+fs*0.95+62);
+  const pr=D.rows.filter(r=>r.pr);
+  let y=840;
+  if(pr.length){
+    const t=`新紀錄  ${pr[0].e.n} ${topSetTxt(pr[0])}${pr.length>1?`  等 ${pr.length} 項`:''}`;
+    c.font=`700 28px ${FONT.sans}`; const tw=c.measureText(t).width+56;
+    c.fillStyle=ACC; rrect(c,72,y-44,tw,62,31); c.fill();
+    c.fillStyle='#1A140A'; c.fillText(t,100,y-3);
+  }
+  // 動作清單：兩欄
+  const list=D.rows.slice(0,6); y=950;
+  list.forEach((r,i)=>{
+    const col=i%2, row=Math.floor(i/2), x=72+col*480, yy=y+row*86;
+    c.fillStyle=PARTS[r.e.part].c; c.fillRect(x,yy-30,6,58);
+    c.fillStyle=TX; c.font=`700 30px ${FONT.sans}`; c.fillText(fitTxt(c,r.e.n,300),x+22,yy);
+    c.fillStyle=TX2; c.font=`600 24px ${FONT.mono}`; c.fillText(`${topSetTxt(r,'')} · ${r.n}組`,x+22,yy+32);
+  });
+  if(D.rows.length>6){ c.fillStyle=TX3; c.font=`500 24px ${FONT.sans}`; c.fillText(`還有 ${D.rows.length-6} 個動作`,72,y+3*86); }
   // 底部
-  c.fillStyle=TX3; c.font=`500 24px ${SANS}`; c.fillText('用鐵日誌記錄訓練 · 免費、免註冊',72,H-62);
-  c.textAlign='right'; c.font=`500 22px ${MONO}`; c.fillText(SHARE_URL,W-72,H-62); c.textAlign='left';
+  const by=H-78;
+  for(let i=0;i<D.g;i++){ c.fillStyle=i<D.wn?OK:'#2E3428'; c.beginPath(); c.arc(84+i*30,by-9,10,0,Math.PI*2); c.fill(); }
+  c.fillStyle=TX2; c.font=`600 26px ${FONT.sans}`;
+  c.fillText(`${D.isNow?'本週':'那週'} ${D.wn}/${D.g} 天${D.st?` · 🔥 連續 ${D.st} 週`:''}`,84+D.g*30+10,by);
+  c.textAlign='right'; c.fillStyle=TX3; c.font=`500 21px ${FONT.mono}`; c.fillText(SHARE_URL,W-72,by); c.textAlign='left';
+}
+
+function drawMag(c,D,W,H){
+  const BG='#F2EEE6', TX='#1D1B17', TX2='#5E574C', TX3='#9A9184', ACC='#A96712', RULE='#D8D1C4';
+  c.fillStyle=BG; c.fillRect(0,0,W,H);
+  c.textBaseline='alphabetic';
+  c.fillStyle=TX; c.fillRect(72,84,W-144,4);
+  c.font=`700 24px ${FONT.sans}`; c.fillText('鐵 日 誌',72,132);
+  c.fillStyle=TX3; c.font=`600 22px ${FONT.mono}`; c.fillText('IRON LOG',190,132);
+  c.textAlign='right'; c.fillStyle=TX2; c.font=`600 24px ${FONT.mono}`; c.fillText(`No. ${String(D.nth).padStart(3,'0')}`,W-72,132); c.textAlign='left';
+  c.fillStyle=RULE; c.fillRect(72,156,W-144,2);
+  c.fillStyle=TX; c.font=`700 150px ${FONT.serif}`; c.fillText(`${D.d.getMonth()+1}月${D.d.getDate()}日`,64,330);
+  c.fillStyle=TX2; c.font=`500 32px ${FONT.serif}`;
+  c.fillText(`星期${WD[D.d.getDay()]}　${D.parts.map(p=>PARTS[p].n).join('・')}`,72,392);
+  // 數字三欄
+  const nums=[[String(D.rows.length),'動作'],[String(D.setsDone),'組數'],[Math.round(toU(D.vol)).toLocaleString('en-US'),'總量 '+u()]];
+  const cw=(W-144)/3, ny=440;
+  c.fillStyle=RULE; c.fillRect(72,ny,W-144,2); c.fillRect(72,ny+170,W-144,2);
+  nums.forEach(([v,l],i)=>{ const x=72+i*cw;
+    if(i) { c.fillStyle=RULE; c.fillRect(x,ny+30,2,110); }
+    c.fillStyle=TX; c.font=`700 76px ${FONT.serif}`; c.fillText(v,x+(i?34:0),ny+104);
+    c.fillStyle=TX3; c.font=`600 24px ${FONT.sans}`; c.fillText(l,x+(i?36:2),ny+142); });
+  // 清單
+  let y=700; const list=D.rows.slice(0,7);
+  list.forEach(r=>{
+    c.fillStyle=TX; c.font=`600 36px ${FONT.serif}`;
+    const nm=fitTxt(c,r.e.n,480); c.fillText(nm,72,y);
+    let nx=72+c.measureText(nm).width;
+    if(r.pr){ c.fillStyle=ACC; c.font=`700 22px ${FONT.sans}`; c.fillText(' ★ 新紀錄',nx+6,y-4); nx+=c.measureText(' ★ 新紀錄').width+6; }
+    const rt=`${topSetTxt(r)}`; c.font=`600 32px ${FONT.mono}`; const rw=c.measureText(rt).width;
+    c.fillStyle=TX3; for(let x=nx+20;x<W-72-rw-20;x+=14) c.fillRect(x,y-8,4,4);
+    c.textAlign='right'; c.fillStyle=TX; c.fillText(rt,W-72,y); c.textAlign='left';
+    y+=74;
+  });
+  if(D.rows.length>7){ c.fillStyle=TX3; c.font=`500 24px ${FONT.sans}`; c.fillText(`另有 ${D.rows.length-7} 個動作`,72,y-10); }
+  // 底部
+  c.fillStyle=TX; c.fillRect(72,H-170,W-144,2);
+  c.fillStyle=TX; c.font=`italic 600 34px ${FONT.serif}`;
+  c.fillText(D.st?`連續 ${D.st} 週達成每週目標`:`${D.isNow?'本週':'那週'}練了 ${D.wn} 天，目標 ${D.g} 天`,72,H-104);
+  c.fillStyle=TX3; c.font=`500 21px ${FONT.mono}`; c.fillText(SHARE_URL,72,H-64);
+  c.textAlign='right'; c.fillStyle=ACC; c.font=`700 26px ${FONT.sans}`; c.fillText('鐵日誌',W-72,H-64); c.textAlign='left';
+}
+
+function drawReceipt(c,D,W,H){
+  const BG='#E5A44C', PAPER='#FBF8F1', INK='#1F1C17', INK2='#6E675C';
+  c.fillStyle=BG; c.fillRect(0,0,W,H);
+  const px=150, pw=W-300, py=70, ph=H-150;
+  c.save(); c.shadowColor='rgba(60,30,0,.28)'; c.shadowBlur=40; c.shadowOffsetY=14;
+  // 紙張（下緣鋸齒）
+  c.beginPath(); c.moveTo(px,py); c.lineTo(px+pw,py); c.lineTo(px+pw,py+ph);
+  const z=24; for(let x=px+pw;x>px;x-=z){ c.lineTo(x-z/2,py+ph-16); c.lineTo(Math.max(px,x-z),py+ph); }
+  c.closePath(); c.fillStyle=PAPER; c.fill(); c.restore();
+  const cx=px+pw/2, L=px+56, R=px+pw-56;
+  const dash=y=>{ c.fillStyle=INK2; for(let x=L;x<R;x+=18) c.fillRect(x,y,10,3); };
+  c.textBaseline='alphabetic'; c.fillStyle=INK; c.textAlign='center';
+  c.font=`800 44px ${FONT.sans}`; c.fillText('鐵 日 誌',cx,py+96);
+  c.font=`600 22px ${FONT.mono}`; c.fillStyle=INK2; c.fillText('IRON LOG · WORKOUT RECEIPT',cx,py+134);
+  const dstr=`${D.d.getFullYear()}/${String(D.d.getMonth()+1).padStart(2,'0')}/${String(D.d.getDate()).padStart(2,'0')}（${WD[D.d.getDay()]}）`;
+  c.font=`500 24px ${FONT.mono}`; c.fillText(dstr,cx,py+180);
+  c.fillText(`第 ${D.nth} 次訓練`,cx,py+214);
+  c.textAlign='left';
+  let y=py+250; dash(y); y+=56;
+  const list=D.rows.slice(0,7);
+  list.forEach(r=>{
+    c.fillStyle=INK; c.font=`700 30px ${FONT.sans}`; c.fillText(fitTxt(c,(r.pr?'★ ':'')+r.e.n,380),L,y);
+    c.textAlign='right'; c.font=`700 28px ${FONT.mono}`; c.fillText(topSetTxt(r,''),R,y); c.textAlign='left';
+    c.fillStyle=INK2; c.font=`500 22px ${FONT.mono}`; c.fillText(`  ${r.n} 組${r.pr?' · 新紀錄':''}`,L,y+32);
+    y+=78;
+  });
+  if(D.rows.length>7){ c.fillStyle=INK2; c.font=`500 22px ${FONT.mono}`; c.fillText(`  …另有 ${D.rows.length-7} 項`,L,y-24); y+=10; }
+  dash(y-20); y+=30;
+  const line=(a,b,big)=>{ if(big) y+=26; c.fillStyle=INK; c.font=`${big?800:600} ${big?40:26}px ${FONT.mono}`; c.fillText(a,L,y);
+    c.textAlign='right'; c.fillText(b,R,y); c.textAlign='left'; y+=big?60:42; };
+  line('動作數',String(D.rows.length)); line('完成組數',String(D.setsDone));
+  line('TOTAL',`${Math.round(toU(D.vol)).toLocaleString('en-US')} ${u().toUpperCase()}`,true);
+  dash(y-18); y+=36;
+  c.textAlign='center'; c.fillStyle=INK; c.font=`600 26px ${FONT.sans}`;
+  c.fillText(`${D.isNow?'本週':'那週'} ${'●'.repeat(Math.min(D.wn,D.g))}${'○'.repeat(Math.max(0,D.g-D.wn))} ${D.wn}/${D.g} 天${D.st?` · 連續 ${D.st} 週`:''}`,cx,y);
+  // 條碼
+  const by=py+ph-190, seed=D.k.replace(/-/g,'')+String(D.vol|0);
+  let bx=cx-220; for(let i=0;bx<cx+220;i++){ const n=+seed[i%seed.length]; const w=1+(n%3)*2; if(i%2===0){ c.fillStyle=INK; c.fillRect(bx,by,w,74);} bx+=w+2; }
+  c.font=`500 20px ${FONT.mono}`; c.fillStyle=INK2; c.fillText(SHARE_URL,cx,by+108);
+  c.font=`700 24px ${FONT.sans}`; c.fillStyle=INK; c.fillText('謝謝光臨，下次再練 💪',cx,by+146);
+  c.textAlign='left';
+}
+
+async function drawShareCard(k,style){
+  const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const c=cv.getContext('2d'), D=await shareData(k);
+  ({poster:drawPoster, mag:drawMag, receipt:drawReceipt}[style]||drawPoster)(c,D,W,H);
   return cv;
 }
 async function openShare(k){
   if(!shareRows(k).length){ toast('先打勾完成至少一組，才有內容可以分享'); return; }
-  openSheet('分享今天的訓練', `<div class="hintbox" style="margin-top:0;text-align:center">正在產生圖片…</div>`, null);
-  const cv=await drawShareCard(k);
+  const style=SHARE_STYLES.some(x=>x.k===S.settings.shareStyle)?S.settings.shareStyle:'poster';
+  if(!$('sheet').classList.contains('on')||!$('shPrev'))
+    openSheet('分享訓練', `<div class="hintbox" style="margin-top:0;text-align:center">正在產生圖片…</div>`, null);
+  const cv=await drawShareCard(k,style);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   const file=new File([blob],`鐵日誌-${k}.png`,{type:'image/png'});
   const url=URL.createObjectURL(blob);
   const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  openSheet('分享今天的訓練', `<img class="shareprev" src="${url}" alt="今天的訓練分享圖">
+  openSheet('分享訓練', `<div class="restrow" style="justify-content:center;margin-bottom:12px">${SHARE_STYLES.map(x=>`<button class="pill ${x.k===style?'on':''}" data-ss="${x.k}">${x.n}</button>`).join('')}</div>
+    <img class="shareprev" id="shPrev" src="${url}" alt="訓練分享圖">
     <div class="hintbox">${canFile?'按「分享」可以直接選 IG、LINE 或其他 App。':'這個瀏覽器不能直接分享圖片，按「儲存圖片」存到手機後，再到 IG 或 LINE 選這張圖。'}</div>`,
     `<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
+      $('sheetBody').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{ S.settings.shareStyle=b.dataset.ss; save(); openShare(k); });
       $('shSave').onclick=()=>{ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); toast('已儲存圖片'); };
       if(canFile) $('shGo').onclick=async()=>{
         try{ await navigator.share({files:[file], text:'今天的訓練 💪 #鐵日誌'}); }
         catch(err){ if(err&&err.name!=='AbortError') toast('分享失敗，可以改用「儲存圖片」'); }
       };
-      if(!$('shGo')) $('shSave').classList.replace('gho','pri'), $('shSave').style.flex='1';
+      if(!canFile){ $('shSave').classList.replace('gho','pri'); $('shSave').style.flex='1'; }
     });
 }
 
