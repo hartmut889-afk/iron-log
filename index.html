@@ -213,6 +213,8 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .btn[disabled]{opacity:.4;pointer-events:none}
 
 .dayfoot{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.shareprev.tall{max-width:270px}
+.shareprev.checker{background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/24px 24px}
 .shareprev{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.25)}
 
 /* ── FAB ─────────────────────────────────────────────── */
@@ -2478,9 +2480,6 @@ function shareRows(k){
     return {e, n:done.length, top, pr: top.kg>0 && pb>0 && top.kg>pb};
   }).filter(Boolean);
 }
-/* 三種樣式：poster 海報（插畫大圖＋大數字）、mag 雜誌（米白底、襯線字）、receipt 收據（白紙收據）。
-   使用者在分享畫面切換，選擇記在 S.settings.shareStyle。 */
-const SHARE_STYLES=[{k:'poster',n:'海報'},{k:'mag',n:'雜誌'},{k:'receipt',n:'收據'}];
 async function shareData(k){
   const dd=dayOf(k), d=parseISO(k), rows=shareRows(k);
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
@@ -2504,96 +2503,105 @@ function topSetTxt(r,sep){ const ru=r.e.unitReps||'下';
 function fitTxt(c,t,max){ if(c.measureText(t).width<=max) return t; while(t.length>1&&c.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
 function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); }
 
-function drawPoster(c,D,W,H){
-  const BG='#12170F', TX='#F4EFE6', TX2='#BDB5A6', TX3='#8A8476', ACC='#E5A44C', OK='#8DB262';
-  c.fillStyle=BG; c.fillRect(0,0,W,H);
-  const im=D.hero&&D.imgs[D.hero.e.id];
-  if(im){
-    const ih=1060, iw=ih*im.width/im.height, ix=W-iw+90;
-    c.drawImage(im,ix,-10,iw,ih);
-    let g=c.createLinearGradient(ix,0,ix+340,0); g.addColorStop(0,BG); g.addColorStop(1,BG+'00');
-    c.fillStyle=g; c.fillRect(ix,0,340,ih);
-    g=c.createLinearGradient(0,620,0,1050); g.addColorStop(0,BG+'00'); g.addColorStop(1,BG);
-    c.fillStyle=g; c.fillRect(0,620,W,440);
-  }
-  c.textBaseline='alphabetic';
-  c.fillStyle=ACC; c.font=`800 30px ${FONT.sans}`; c.fillText('鐵日誌',72,110);
-  c.fillStyle=TX3; c.font=`600 22px ${FONT.mono}`; c.fillText('IRON LOG',72,146);
-  const mm=String(D.d.getMonth()+1).padStart(2,'0'), dd=String(D.d.getDate()).padStart(2,'0');
-  c.fillStyle=TX; c.font=`700 64px ${FONT.mono}`; c.fillText(`${mm}.${dd}`,72,262);
-  c.fillStyle=TX2; c.font=`600 28px ${FONT.sans}`; c.fillText(`星期${WD[D.d.getDay()]} · 第 ${D.nth} 次訓練`,72,310);
-  c.fillStyle=TX3; c.font=`600 26px ${FONT.sans}`; c.fillText('今日訓練總量',72,470);
-  const vt=Math.round(toU(D.vol)).toLocaleString('en-US');
-  let fs=190; c.font=`800 ${fs}px ${FONT.mono}`; while(c.measureText(vt).width>640&&fs>90){ fs-=10; c.font=`800 ${fs}px ${FONT.mono}`; }
-  c.save(); c.shadowColor='rgba(0,0,0,.55)'; c.shadowBlur=30; c.fillStyle=TX; c.fillText(vt,64,470+fs*0.95); c.restore();
-  const vw=c.measureText(vt).width;
-  c.fillStyle=ACC; c.font=`800 44px ${FONT.mono}`; c.fillText(u().toUpperCase(),72+vw+14,470+fs*0.95);
-  c.fillStyle=TX2; c.font=`600 30px ${FONT.sans}`;
-  c.fillText(`${D.rows.length} 個動作 · ${D.setsDone} 組 · ${D.parts.map(p=>PARTS[p].n).join(' ')}`,72,470+fs*0.95+62);
-  const pr=D.rows.filter(r=>r.pr);
-  let y=840;
-  if(pr.length){
-    const t=`新紀錄  ${pr[0].e.n} ${topSetTxt(pr[0])}${pr.length>1?`  等 ${pr.length} 項`:''}`;
-    c.font=`700 28px ${FONT.sans}`; const tw=c.measureText(t).width+56;
-    c.fillStyle=ACC; rrect(c,72,y-44,tw,62,31); c.fill();
-    c.fillStyle='#1A140A'; c.fillText(t,100,y-3);
-  }
-  // 動作清單：兩欄
-  const list=D.rows.slice(0,6); y=950;
-  list.forEach((r,i)=>{
-    const col=i%2, row=Math.floor(i/2), x=72+col*480, yy=y+row*86;
-    c.fillStyle=PARTS[r.e.part].c; c.fillRect(x,yy-30,6,58);
-    c.fillStyle=TX; c.font=`700 30px ${FONT.sans}`; c.fillText(fitTxt(c,r.e.n,300),x+22,yy);
-    c.fillStyle=TX2; c.font=`600 24px ${FONT.mono}`; c.fillText(`${topSetTxt(r,'')} · ${r.n}組`,x+22,yy+32);
-  });
-  if(D.rows.length>6){ c.fillStyle=TX3; c.font=`500 24px ${FONT.sans}`; c.fillText(`還有 ${D.rows.length-6} 個動作`,72,y+3*86); }
-  // 底部
-  const by=H-78;
-  for(let i=0;i<D.g;i++){ c.fillStyle=i<D.wn?OK:'#2E3428'; c.beginPath(); c.arc(84+i*30,by-9,10,0,Math.PI*2); c.fill(); }
-  c.fillStyle=TX2; c.font=`600 26px ${FONT.sans}`;
-  c.fillText(`${D.isNow?'本週':'那週'} ${D.wn}/${D.g} 天${D.st?` · 🔥 連續 ${D.st} 週`:''}`,84+D.g*30+10,by);
-  c.textAlign='right'; c.fillStyle=TX3; c.font=`500 21px ${FONT.mono}`; c.fillText(SHARE_URL,W-72,by); c.textAlign='left';
+/* 三種樣式：photo 照片背景（IG 限動 9:16，可換成自己的照片）、sticker 透明貼紙（貼到 IG 限動上）、receipt 收據。
+   照片只在手機上畫圖用，不會上傳、也不會存進紀錄。選擇記在 S.settings.shareStyle。 */
+const SHARE_STYLES=[{k:'photo',n:'照片背景'},{k:'sticker',n:'透明貼紙'},{k:'receipt',n:'收據'}];
+let sharePhoto=null;   // 使用者這次選的照片（Image），關掉 App 就不見
+function pillTag(c,x,y,t,fg,bg,size){
+  c.font=`700 ${size}px ${FONT.sans}`; const w=c.measureText(t).width+size*1.5, h=size*1.9;
+  c.fillStyle=bg; rrect(c,x,y,w,h,h/2); c.fill();
+  c.fillStyle=fg; c.textBaseline='middle'; c.fillText(t,x+size*0.75,y+h/2+1); c.textBaseline='alphabetic';
+  return w;
 }
-
-function drawMag(c,D,W,H){
-  const BG='#F2EEE6', TX='#1D1B17', TX2='#5E574C', TX3='#9A9184', ACC='#A96712', RULE='#D8D1C4';
-  c.fillStyle=BG; c.fillRect(0,0,W,H);
-  c.textBaseline='alphabetic';
-  c.fillStyle=TX; c.fillRect(72,84,W-144,4);
-  c.font=`700 24px ${FONT.sans}`; c.fillText('鐵 日 誌',72,132);
-  c.fillStyle=TX3; c.font=`600 22px ${FONT.mono}`; c.fillText('IRON LOG',190,132);
-  c.textAlign='right'; c.fillStyle=TX2; c.font=`600 24px ${FONT.mono}`; c.fillText(`No. ${String(D.nth).padStart(3,'0')}`,W-72,132); c.textAlign='left';
-  c.fillStyle=RULE; c.fillRect(72,156,W-144,2);
-  c.fillStyle=TX; c.font=`700 150px ${FONT.serif}`; c.fillText(`${D.d.getMonth()+1}月${D.d.getDate()}日`,64,330);
-  c.fillStyle=TX2; c.font=`500 32px ${FONT.serif}`;
-  c.fillText(`星期${WD[D.d.getDay()]}　${D.parts.map(p=>PARTS[p].n).join('・')}`,72,392);
-  // 數字三欄
-  const nums=[[String(D.rows.length),'動作'],[String(D.setsDone),'組數'],[Math.round(toU(D.vol)).toLocaleString('en-US'),'總量 '+u()]];
-  const cw=(W-144)/3, ny=440;
-  c.fillStyle=RULE; c.fillRect(72,ny,W-144,2); c.fillRect(72,ny+170,W-144,2);
-  nums.forEach(([v,l],i)=>{ const x=72+i*cw;
-    if(i) { c.fillStyle=RULE; c.fillRect(x,ny+30,2,110); }
-    c.fillStyle=TX; c.font=`700 76px ${FONT.serif}`; c.fillText(v,x+(i?34:0),ny+104);
-    c.fillStyle=TX3; c.font=`600 24px ${FONT.sans}`; c.fillText(l,x+(i?36:2),ny+142); });
-  // 清單
-  let y=700; const list=D.rows.slice(0,7);
-  list.forEach(r=>{
-    c.fillStyle=TX; c.font=`600 36px ${FONT.serif}`;
-    const nm=fitTxt(c,r.e.n,480); c.fillText(nm,72,y);
-    let nx=72+c.measureText(nm).width;
-    if(r.pr){ c.fillStyle=ACC; c.font=`700 22px ${FONT.sans}`; c.fillText(' ★ 新紀錄',nx+6,y-4); nx+=c.measureText(' ★ 新紀錄').width+6; }
-    const rt=`${topSetTxt(r)}`; c.font=`600 32px ${FONT.mono}`; const rw=c.measureText(rt).width;
-    c.fillStyle=TX3; for(let x=nx+20;x<W-72-rw-20;x+=14) c.fillRect(x,y-8,4,4);
-    c.textAlign='right'; c.fillStyle=TX; c.fillText(rt,W-72,y); c.textAlign='left';
-    y+=74;
+/* 照片卡和貼紙共用的資訊區塊：從 (x,y) 開始畫，寬 w，回傳畫到哪裡 */
+function drawStatsBlock(c,D,x,y,w,scale){
+  const s=scale||1, ACC='#E5A44C', WHITE='#FFFFFF', DIM='rgba(255,255,255,.72)';
+  const vt=Math.round(toU(D.vol)).toLocaleString('en-US');
+  let fs=150*s; c.font=`800 ${fs}px ${FONT.mono}`; while(c.measureText(vt).width>w*0.78&&fs>70) { fs-=8; c.font=`800 ${fs}px ${FONT.mono}`; }
+  c.save(); c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=24; c.fillStyle=WHITE; c.fillText(vt,x-4,y+fs*0.8); c.restore();
+  const vw=c.measureText(vt).width;
+  c.fillStyle=ACC; c.font=`800 ${40*s}px ${FONT.mono}`; c.fillText(u().toUpperCase(),x+vw+12,y+fs*0.8);
+  y+=fs*0.8+fs*0.24+26*s;
+  c.fillStyle=DIM; c.font=`600 ${28*s}px ${FONT.sans}`; c.fillText('今日訓練總量',x,y); y+=30*s;
+  const pr=D.rows.filter(r=>r.pr);
+  if(pr.length){ y+=14*s; pillTag(c,x,y,`★ 新紀錄 · ${pr[0].e.n} ${topSetTxt(pr[0],'')}${pr.length>1?` 等 ${pr.length} 項`:''}`,'#1A140A','#FBBF24',24*s); y+=46*s+14*s; }
+  // 三欄統計條
+  y+=14*s; const bh=88*s;
+  c.fillStyle='rgba(20,22,26,.72)'; rrect(c,x,y,w,bh,22*s); c.fill(); c.strokeStyle='rgba(255,255,255,.16)'; c.lineWidth=1.5; c.stroke();
+  const cols=[`${D.rows.length} 個動作`,`${D.setsDone} 組完成`,D.st?`🔥 連續 ${D.st} 週`:`${D.isNow?'本週':'那週'} ${D.wn}/${D.g} 天`], cw=w/3;
+  c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=WHITE; c.font=`700 ${26*s}px ${FONT.sans}`;
+  cols.forEach((t,i)=>{ c.fillText(t,x+cw*i+cw/2,y+bh/2+1);
+    if(i){ c.strokeStyle='rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(x+cw*i,y+24*s); c.lineTo(x+cw*i,y+bh-24*s); c.stroke(); } });
+  c.textAlign='left'; c.textBaseline='alphabetic'; y+=bh+20*s;
+  let tx=x; D.parts.forEach(p=>{ tx+=pillTag(c,tx,y,PARTS[p].n,PARTS[p].c,PARTS[p].c+'40',22*s)+12*s; });
+  return y+22*s*1.9+26*s;
+}
+function drawExList(c,D,x,y,w,rowH,s,max){
+  const list=D.rows.slice(0,max);
+  list.forEach((r,i)=>{
+    const cy=y+i*rowH+rowH/2;
+    c.textBaseline='middle'; c.fillStyle='#FFF'; c.font=`700 ${32*s}px ${FONT.sans}`;
+    const nm=fitTxt(c,r.e.n,w*0.5); c.fillText(nm,x,cy);
+    if(r.pr) pillTag(c,x+c.measureText(nm).width+14*s,cy-17*s,'新紀錄','#1A140A','#FBBF24',18*s);
+    c.textBaseline='middle';
+    c.textAlign='right'; c.fillStyle='rgba(255,255,255,.5)'; c.font=`500 ${24*s}px ${FONT.sans}`;
+    const st=`${r.n}組`; c.fillText(st,x+w,cy+2); const sw=c.measureText(st).width;
+    c.fillStyle='#FFF'; c.font=`800 ${32*s}px ${FONT.mono}`; c.fillText(topSetTxt(r,''),x+w-sw-22*s,cy);
+    c.textAlign='left';
+    if(i<list.length-1){ c.fillStyle='rgba(255,255,255,.08)'; c.fillRect(x,y+(i+1)*rowH,w,1.5); }
   });
-  if(D.rows.length>7){ c.fillStyle=TX3; c.font=`500 24px ${FONT.sans}`; c.fillText(`另有 ${D.rows.length-7} 個動作`,72,y-10); }
-  // 底部
-  c.fillStyle=TX; c.fillRect(72,H-170,W-144,2);
-  c.fillStyle=TX; c.font=`italic 600 34px ${FONT.serif}`;
-  c.fillText(D.st?`連續 ${D.st} 週達成每週目標`:`${D.isNow?'本週':'那週'}練了 ${D.wn} 天，目標 ${D.g} 天`,72,H-104);
-  c.fillStyle=TX3; c.font=`500 21px ${FONT.mono}`; c.fillText(SHARE_URL,72,H-64);
-  c.textAlign='right'; c.fillStyle=ACC; c.font=`700 26px ${FONT.sans}`; c.fillText('鐵日誌',W-72,H-64); c.textAlign='left';
+  c.textBaseline='alphabetic';
+  if(D.rows.length>max){ c.fillStyle='rgba(255,255,255,.5)'; c.font=`500 ${22*s}px ${FONT.sans}`; c.fillText(`還有 ${D.rows.length-max} 個動作`,x,y+max*rowH+28*s); }
+}
+function drawFooterRow(c,D,x,y,w,s){
+  c.textBaseline='middle';
+  for(let i=0;i<D.g;i++){ c.fillStyle=i<D.wn?'#10B981':'rgba(255,255,255,.22)'; c.beginPath(); c.arc(x+9*s+i*24*s,y,9*s,0,Math.PI*2); c.fill(); }
+  c.fillStyle='rgba(255,255,255,.72)'; c.font=`500 ${22*s}px ${FONT.sans}`; c.fillText(`${D.isNow?'本週':'那週'} ${D.wn}/${D.g} 天`,x+D.g*24*s+14*s,y);
+  c.textAlign='right'; c.fillStyle='rgba(255,255,255,.45)'; c.font=`500 ${20*s}px ${FONT.mono}`; c.fillText(SHARE_URL,x+w,y);
+  c.textAlign='left'; c.textBaseline='alphabetic';
+}
+function drawBrand(c,D,x,y,w,s){
+  c.textBaseline='middle';
+  c.fillStyle='#E5A44C'; c.font=`800 ${42*s}px ${FONT.sans}`; c.fillText('鐵日誌',x,y);
+  const bw=c.measureText('鐵日誌').width;
+  c.fillStyle='#FFF'; c.font=`800 ${28*s}px ${FONT.mono}`; c.fillText('IRON LOG',x+bw+16*s,y+2*s);
+  c.textAlign='right'; c.fillStyle='rgba(255,255,255,.9)'; c.font=`500 ${26*s}px ${FONT.sans}`;
+  c.fillText(`${D.d.getMonth()+1}月${D.d.getDate()}日 · 星期${WD[D.d.getDay()]}`,x+w,y);
+  c.textAlign='left'; c.textBaseline='alphabetic';
+}
+function drawPhoto(c,D,W,H){
+  // 背景：使用者的照片 → 沒有就用當天主要動作的插畫 → 再沒有就深色漸層
+  const im=sharePhoto||(D.hero&&D.imgs[D.hero.e.id]);
+  const g0=c.createLinearGradient(0,0,0,H); g0.addColorStop(0,'#121316'); g0.addColorStop(1,'#08080A');
+  c.fillStyle=sharePhoto?'#000':'#12170F'; c.fillRect(0,0,W,H);
+  if(!im){ c.fillStyle=g0; c.fillRect(0,0,W,H); }
+  else if(sharePhoto){ const sc=Math.max(W/im.width,H/im.height); c.drawImage(im,(W-im.width*sc)/2,(H-im.height*sc)/2,im.width*sc,im.height*sc); }
+  else { const iw=W*1.1, ih=iw*im.height/im.width; c.drawImage(im,(W-iw)/2,380,iw,ih); }
+  // 上下暗色漸層：上面放字、中間留人、下面放清單
+  let g=c.createLinearGradient(0,0,0,760); g.addColorStop(0,'rgba(0,0,0,.85)'); g.addColorStop(.6,'rgba(0,0,0,.5)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(0,0,W,760);
+  g=c.createLinearGradient(0,1080,0,H); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.35,'rgba(0,0,0,.65)'); g.addColorStop(.7,'rgba(0,0,0,.9)'); g.addColorStop(1,'rgba(0,0,0,.95)');
+  c.fillStyle=g; c.fillRect(0,1080,W,H-1080);
+  const X=76, CW=W-152;
+  drawBrand(c,D,X,110,CW,1);
+  drawStatsBlock(c,D,X,170,CW,1);
+  const n=Math.min(D.rows.length,5), rowH=86, ch=n*rowH+60+(D.rows.length>5?40:0), cy=1770-ch;
+  c.fillStyle='rgba(18,20,24,.82)'; rrect(c,X,cy,CW,ch,32); c.fill(); c.strokeStyle='rgba(255,255,255,.15)'; c.lineWidth=1.5; c.stroke();
+  drawExList(c,D,X+40,cy+30,CW-80,rowH,1,5);
+  drawFooterRow(c,D,X,1830,CW,1);
+}
+function drawSticker(c,D,W,H){
+  c.clearRect(0,0,W,H);
+  const pad=40, cw=W-pad*2, ch=H-pad*2;
+  c.save(); c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=28; c.shadowOffsetY=12;
+  c.fillStyle='rgba(18,20,24,.9)'; rrect(c,pad,pad,cw,ch,36); c.fill(); c.restore();
+  c.strokeStyle='rgba(255,255,255,.18)'; c.lineWidth=1.5; rrect(c,pad,pad,cw,ch,36); c.stroke();
+  const X=pad+44, IW=cw-88, s=0.9;
+  drawBrand(c,D,X,pad+66,IW,s);
+  let y=drawStatsBlock(c,D,X,pad+110,IW,s);
+  c.fillStyle='rgba(255,255,255,.1)'; c.fillRect(X,y,IW,1.5);
+  drawExList(c,D,X,y+6,IW,68,s,5);
+  drawFooterRow(c,D,X,H-pad-46,IW,s);
 }
 
 function drawReceipt(c,D,W,H){
@@ -2639,36 +2647,61 @@ function drawReceipt(c,D,W,H){
   c.textAlign='left';
 }
 
+const SHARE_SIZE={photo:[1080,1920], sticker:[1000,1180], receipt:[1080,1350]};
 async function drawShareCard(k,style){
-  const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  if(!SHARE_SIZE[style]) style='photo';
+  let [W,H]=SHARE_SIZE[style];
+  if(style==='sticker'){ const n=Math.min(5,shareRows(k).length); H=Math.round(720+n*68+(shareRows(k).length>5?34:0)); }  // 貼紙高度跟著動作數，不留空白
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  try{ await document.fonts.ready; }catch(_){}
   const c=cv.getContext('2d'), D=await shareData(k);
-  ({poster:drawPoster, mag:drawMag, receipt:drawReceipt}[style]||drawPoster)(c,D,W,H);
+  ({photo:drawPhoto, sticker:drawSticker, receipt:drawReceipt}[style])(c,D,W,H);
   return cv;
 }
 async function openShare(k){
   if(!shareRows(k).length){ toast('先打勾完成至少一組，才有內容可以分享'); return; }
-  const style=SHARE_STYLES.some(x=>x.k===S.settings.shareStyle)?S.settings.shareStyle:'poster';
+  const style=SHARE_STYLES.some(x=>x.k===S.settings.shareStyle)?S.settings.shareStyle:'photo';
   if(!$('sheet').classList.contains('on')||!$('shPrev'))
     openSheet('分享訓練', `<div class="hintbox" style="margin-top:0;text-align:center">正在產生圖片…</div>`, null);
   const cv=await drawShareCard(k,style);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-  const file=new File([blob],`鐵日誌-${k}.png`,{type:'image/png'});
+  const file=new File([blob],`鐵日誌-${k}${style==='sticker'?'-貼紙':''}.png`,{type:'image/png'});
   const url=URL.createObjectURL(blob);
   const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const canCopy=style==='sticker'&&!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+  const tip={
+    photo:'可以換成你自己的訓練照或鏡子自拍，照片只在手機上用來產生圖片，不會上傳。',
+    sticker:canCopy?'按「複製貼紙」，打開 IG 限動拍照或選照片後，長按畫面選「貼上」，就能把數據貼在自己的照片上。':'這個瀏覽器不能複製圖片，請先儲存，再到 IG 限動用「貼圖 → 照片」加進去。',
+    receipt:''
+  }[style];
   openSheet('分享訓練', `<div class="restrow" style="justify-content:center;margin-bottom:12px">${SHARE_STYLES.map(x=>`<button class="pill ${x.k===style?'on':''}" data-ss="${x.k}">${x.n}</button>`).join('')}</div>
-    <img class="shareprev" id="shPrev" src="${url}" alt="訓練分享圖">
-    <div class="hintbox">${canFile?'按「分享」可以直接選 IG、LINE 或其他 App。':'這個瀏覽器不能直接分享圖片，按「儲存圖片」存到手機後，再到 IG 或 LINE 選這張圖。'}</div>`,
-    `<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
+    <img class="shareprev ${style==='sticker'?'checker':''} ${style==='photo'?'tall':''}" id="shPrev" src="${url}" alt="訓練分享圖">
+    ${style==='photo'?`<div class="restrow" style="justify-content:center;margin-top:12px"><button class="btn" id="shPick">📷 ${sharePhoto?'換一張照片':'用我的照片當背景'}</button>${sharePhoto?'<button class="btn gho" id="shNoPic">不用照片</button>':''}</div><input type="file" id="shFile" accept="image/*" hidden>`:''}
+    ${tip?`<div class="hintbox">${tip}</div>`:''}`,
+    `${canCopy?'<button class="btn" id="shCopy">複製貼紙</button>':''}<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
       $('sheetBody').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{ S.settings.shareStyle=b.dataset.ss; save(); openShare(k); });
+      if($('shPick')){
+        $('shPick').onclick=()=>$('shFile').click();
+        $('shFile').onchange=async ev=>{
+          const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+          const im=await loadImg(URL.createObjectURL(f));
+          if(!im){ toast('這張照片讀不到，換一張試試'); return; }
+          sharePhoto=im; openShare(k);
+        };
+      }
+      if($('shNoPic')) $('shNoPic').onclick=()=>{ sharePhoto=null; openShare(k); };
       $('shSave').onclick=()=>{ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); toast('已儲存圖片'); };
+      if(canCopy) $('shCopy').onclick=async()=>{
+        try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('已複製！打開 IG 限動，長按畫面選「貼上」'); }
+        catch(_){ toast('複製失敗，請改用「儲存圖片」'); }
+      };
       if(canFile) $('shGo').onclick=async()=>{
         try{ await navigator.share({files:[file], text:'今天的訓練 💪 #鐵日誌'}); }
         catch(err){ if(err&&err.name!=='AbortError') toast('分享失敗，可以改用「儲存圖片」'); }
       };
-      if(!canFile){ $('shSave').classList.replace('gho','pri'); $('shSave').style.flex='1'; }
+      if(!canFile&&!canCopy){ $('shSave').classList.replace('gho','pri'); $('shSave').style.flex='1'; }
     });
 }
-
 function clearDay(){
   const dd=dayOf(sel);
   if(!dd.entries.length){ toast('這天沒有課表'); return; }
