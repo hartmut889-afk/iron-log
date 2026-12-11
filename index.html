@@ -219,6 +219,10 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .bgt{flex:none;width:42px;height:75px;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:#12170F;padding:0;display:grid;place-items:center}
 .bgt.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentDim)}
 .bgt img{width:100%;height:100%;object-fit:cover;display:block}
+.bgt.mine{border:2px dashed var(--accent);background:var(--accentDim)}
+.bgt.mine.on{border-style:solid}
+.bgt.mine span{color:var(--accent);font-weight:700}
+.bgt.mine b{font-size:20px;line-height:1}
 .bgt span{font-size:10px;line-height:1.4;color:#E9E3D8;text-align:center}
 .shareprev.checker{background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/24px 24px}
 .shareprev{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.25)}
@@ -2687,16 +2691,16 @@ async function openShare(k){
   const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   const canCopy=style==='sticker'&&!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
   const tip={
-    photo:'可以選內建背景，或用你自己的訓練照、鏡子自拍。自己的照片只在手機上用來產生圖片，不會上傳。',
+    photo:'按第一格「＋ 我的照片」放上你的訓練照或鏡子自拍，效果最好！照片只在手機上用來產生圖片，不會上傳。也可以選內建背景。',
     sticker:canCopy?'按「複製貼紙」，打開 IG 限動拍照或選照片後，長按畫面選「貼上」，就能把數據貼在自己的照片上。':'這個瀏覽器不能複製圖片，請先儲存，再到 IG 限動用「貼圖 → 照片」加進去。',
     receipt:''
   }[style];
   openSheet('分享訓練', `<div class="restrow" style="justify-content:center;margin-bottom:12px">${SHARE_STYLES.map(x=>`<button class="pill ${x.k===style?'on':''}" data-ss="${x.k}">${x.n}</button>`).join('')}</div>
     <img class="shareprev ${style==='sticker'?'checker':''} ${style==='photo'?'tall':''}" id="shPrev" src="${url}" alt="訓練分享圖">
-    ${style==='photo'?`<div class="bgpick">${[['art','插畫']].concat(SHARE_BGS.map(b=>[b,''])).map(([b,n])=>{
+    ${style==='photo'?`<div class="bgpick"><button class="bgt mine ${sharePhoto?'on':''}" id="shPick" aria-label="用我的照片">${sharePhoto?`<img src="${sharePhoto.src}" alt="">`:'<span><b>＋</b><br>我的<br>照片</span>'}</button>${[['art','插畫']].concat(SHARE_BGS.map(b=>[b,''])).map(([b,n])=>{
         const on=!sharePhoto&&(b==='art'?!SHARE_BGS.includes(S.settings.shareBg):S.settings.shareBg===b);
         return `<button class="bgt ${on?'on':''}" data-bg="${b}" aria-label="背景">${b==='art'?`<span>${n}</span>`:`<img src="img/bg/${b}-s.webp" alt="">`}</button>`;
-      }).join('')}<button class="bgt ${sharePhoto?'on':''}" id="shPick" aria-label="用我的照片"><span>📷<br>我的<br>照片</span></button></div><input type="file" id="shFile" accept="image/*" hidden>`:''}
+      }).join('')}</div><input type="file" id="shFile" accept="image/*" hidden>`:''}
     ${tip?`<div class="hintbox">${tip}</div>`:''}`,
     `${canCopy?'<button class="btn" id="shCopy">複製貼紙</button>':''}<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
       $('sheetBody').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{ S.settings.shareStyle=b.dataset.ss; save(); openShare(k); });
