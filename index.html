@@ -214,6 +214,12 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 
 .dayfoot{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
 .shareprev.tall{max-width:270px}
+.bgpick{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 4px;-webkit-overflow-scrolling:touch}
+.bgpick>:first-child{margin-left:auto}.bgpick>:last-child{margin-right:auto}
+.bgt{flex:none;width:42px;height:75px;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:#12170F;padding:0;display:grid;place-items:center}
+.bgt.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentDim)}
+.bgt img{width:100%;height:100%;object-fit:cover;display:block}
+.bgt span{font-size:10px;line-height:1.4;color:#E9E3D8;text-align:center}
 .shareprev.checker{background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/24px 24px}
 .shareprev{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.25)}
 
@@ -2507,6 +2513,15 @@ function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c
    照片只在手機上畫圖用，不會上傳、也不會存進紀錄。選擇記在 S.settings.shareStyle。 */
 const SHARE_STYLES=[{k:'photo',n:'照片背景'},{k:'sticker',n:'透明貼紙'},{k:'receipt',n:'收據'}];
 let sharePhoto=null;   // 使用者這次選的照片（Image），關掉 App 就不見
+/* 內建背景（不想放自己照片的人用）：img/bg/<k>.webp 為 1080 寬大圖，<k>-s.webp 為選單縮圖 */
+const SHARE_BGS=['kettlebell','chalk','rack','dumbbells','plate'];
+const bgCache={};
+async function shareBgImg(){
+  const k=S.settings.shareBg;
+  if(!SHARE_BGS.includes(k)) return null;
+  if(!bgCache[k]) bgCache[k]=await loadImg(`img/bg/${k}.webp`);
+  return bgCache[k];
+}
 function pillTag(c,x,y,t,fg,bg,size){
   c.font=`700 ${size}px ${FONT.sans}`; const w=c.measureText(t).width+size*1.5, h=size*1.9;
   c.fillStyle=bg; rrect(c,x,y,w,h,h/2); c.fill();
@@ -2570,12 +2585,13 @@ function drawBrand(c,D,x,y,w,s){
   c.textAlign='left'; c.textBaseline='alphabetic';
 }
 function drawPhoto(c,D,W,H){
-  // 背景：使用者的照片 → 沒有就用當天主要動作的插畫 → 再沒有就深色漸層
-  const im=sharePhoto||(D.hero&&D.imgs[D.hero.e.id]);
+  // 背景：使用者的照片 → 選的內建背景 → 當天主要動作的插畫 → 深色漸層
+  const full=sharePhoto||D.bg;
+  const im=full||(D.hero&&D.imgs[D.hero.e.id]);
   const g0=c.createLinearGradient(0,0,0,H); g0.addColorStop(0,'#121316'); g0.addColorStop(1,'#08080A');
-  c.fillStyle=sharePhoto?'#000':'#12170F'; c.fillRect(0,0,W,H);
+  c.fillStyle=full?'#000':'#12170F'; c.fillRect(0,0,W,H);
   if(!im){ c.fillStyle=g0; c.fillRect(0,0,W,H); }
-  else if(sharePhoto){ const sc=Math.max(W/im.width,H/im.height); c.drawImage(im,(W-im.width*sc)/2,(H-im.height*sc)/2,im.width*sc,im.height*sc); }
+  else if(full){ const sc=Math.max(W/im.width,H/im.height); c.drawImage(im,(W-im.width*sc)/2,(H-im.height*sc)/2,im.width*sc,im.height*sc); }
   else { const iw=W*1.1, ih=iw*im.height/im.width; c.drawImage(im,(W-iw)/2,380,iw,ih); }
   // 上下暗色漸層：上面放字、中間留人、下面放清單
   let g=c.createLinearGradient(0,0,0,760); g.addColorStop(0,'rgba(0,0,0,.85)'); g.addColorStop(.6,'rgba(0,0,0,.5)'); g.addColorStop(1,'rgba(0,0,0,0)');
@@ -2655,6 +2671,7 @@ async function drawShareCard(k,style){
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   try{ await document.fonts.ready; }catch(_){}
   const c=cv.getContext('2d'), D=await shareData(k);
+  if(style==='photo'&&!sharePhoto) D.bg=await shareBgImg();
   ({photo:drawPhoto, sticker:drawSticker, receipt:drawReceipt}[style])(c,D,W,H);
   return cv;
 }
@@ -2670,13 +2687,16 @@ async function openShare(k){
   const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   const canCopy=style==='sticker'&&!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
   const tip={
-    photo:'可以換成你自己的訓練照或鏡子自拍，照片只在手機上用來產生圖片，不會上傳。',
+    photo:'可以選內建背景，或用你自己的訓練照、鏡子自拍。自己的照片只在手機上用來產生圖片，不會上傳。',
     sticker:canCopy?'按「複製貼紙」，打開 IG 限動拍照或選照片後，長按畫面選「貼上」，就能把數據貼在自己的照片上。':'這個瀏覽器不能複製圖片，請先儲存，再到 IG 限動用「貼圖 → 照片」加進去。',
     receipt:''
   }[style];
   openSheet('分享訓練', `<div class="restrow" style="justify-content:center;margin-bottom:12px">${SHARE_STYLES.map(x=>`<button class="pill ${x.k===style?'on':''}" data-ss="${x.k}">${x.n}</button>`).join('')}</div>
     <img class="shareprev ${style==='sticker'?'checker':''} ${style==='photo'?'tall':''}" id="shPrev" src="${url}" alt="訓練分享圖">
-    ${style==='photo'?`<div class="restrow" style="justify-content:center;margin-top:12px"><button class="btn" id="shPick">📷 ${sharePhoto?'換一張照片':'用我的照片當背景'}</button>${sharePhoto?'<button class="btn gho" id="shNoPic">不用照片</button>':''}</div><input type="file" id="shFile" accept="image/*" hidden>`:''}
+    ${style==='photo'?`<div class="bgpick">${[['art','插畫']].concat(SHARE_BGS.map(b=>[b,''])).map(([b,n])=>{
+        const on=!sharePhoto&&(b==='art'?!SHARE_BGS.includes(S.settings.shareBg):S.settings.shareBg===b);
+        return `<button class="bgt ${on?'on':''}" data-bg="${b}" aria-label="背景">${b==='art'?`<span>${n}</span>`:`<img src="img/bg/${b}-s.webp" alt="">`}</button>`;
+      }).join('')}<button class="bgt ${sharePhoto?'on':''}" id="shPick" aria-label="用我的照片"><span>📷<br>我的<br>照片</span></button></div><input type="file" id="shFile" accept="image/*" hidden>`:''}
     ${tip?`<div class="hintbox">${tip}</div>`:''}`,
     `${canCopy?'<button class="btn" id="shCopy">複製貼紙</button>':''}<button class="btn gho" id="shSave">儲存圖片</button>${canFile?'<button class="btn pri" id="shGo" style="flex:1">分享</button>':''}`, ()=>{
       $('sheetBody').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{ S.settings.shareStyle=b.dataset.ss; save(); openShare(k); });
@@ -2689,7 +2709,7 @@ async function openShare(k){
           sharePhoto=im; openShare(k);
         };
       }
-      if($('shNoPic')) $('shNoPic').onclick=()=>{ sharePhoto=null; openShare(k); };
+      $('sheetBody').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{ sharePhoto=null; S.settings.shareBg=b.dataset.bg; save(); openShare(k); });
       $('shSave').onclick=()=>{ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); toast('已儲存圖片'); };
       if(canCopy) $('shCopy').onclick=async()=>{
         try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('已複製！打開 IG 限動，長按畫面選「貼上」'); }
