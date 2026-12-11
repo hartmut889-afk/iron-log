@@ -343,12 +343,20 @@ angled pad, armpits against the top edge of the pad. Both forearms are curled up
 movement, palms up. Head clearly visible above the pad. Target muscle: the biceps, isolated on the pad.`
   },
   pushdown: {
+    // 12-10 使用者要求：改側面（看得到動作軌跡）、亮的要是三頭肌（上臂後側）不是二頭肌、正握
     file: 'pushdown.png',
-    what: 'a triceps pushdown at full extension',
-    detail: `Front view. The athlete stands upright facing a high cable pulley, upper arms pinned to the sides of the
-torso and motionless. Both forearms are pressed all the way down so the arms are fully straight, hands holding a
-straight bar attachment at thigh height. A cable runs from the bar straight up to a pulley above.
-Target muscle: the triceps at the back of both upper arms, fully contracted.`
+    what: 'a cable triceps pushdown at full extension, pure side view',
+    detail: `PURE SIDE VIEW (profile). LAYOUT: the cable machine is on the RIGHT side of the frame; the athlete stands on
+the left half and FACES the machine (facing RIGHT, chest toward the machine, back toward the left edge), about one step
+in front of it. The machine's high pulley sticks out above the athlete's head, so the cable hangs straight DOWN in front
+of the athlete's chest to the bar. Nothing is behind the athlete. Feet flat, knees soft,
+torso upright with a very slight forward lean. The upper arm is pinned vertically against the side of the ribs and does
+not move. The elbow is fully straight, the forearm points straight down, and the hand holds a short straight bar at
+the front of the upper thigh. OVERHAND GRIP: the back of the hand and the knuckles face forward, away from the body,
+the palm faces backward toward the thigh. A single cable runs from the middle of the bar straight up to the pulley.
+TARGET MUSCLE: the TRICEPS — the muscle on the BACK of the upper arm, between the shoulder and the elbow, on the side
+facing away from the chest — is the brightest glowing muscle, fully contracted with its horseshoe shape visible. The
+BICEPS on the FRONT of the upper arm must stay dim like every other muscle.`
   },
   skull: {
     file: 'skull.png',
