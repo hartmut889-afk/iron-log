@@ -149,6 +149,25 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .focus{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:46%}
 .ptag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
 
+.goalbar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:14px;-webkit-tap-highlight-color:transparent}
+.goalbar:hover{border-color:var(--line2)}
+.goalbar .gd{display:flex;gap:4px;flex:none}
+.goalbar .gd i{width:9px;height:9px;border-radius:99px;background:var(--line2)}
+.goalbar .gd i.on{background:var(--ok)}
+.goalbar .gt{font-size:13px;color:var(--text2);flex:1}
+.goalbar .gt b{color:var(--text);font-weight:700}
+.goalbar .gs{font-size:12px;color:var(--accent);font-weight:700;flex:none}
+.goalbar.met{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:var(--okDim)}
+.wkgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:74px;margin-top:4px}
+.wkgrid .wb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.wkgrid .wb i{display:block;width:100%;max-width:18px;border-radius:4px;background:var(--line2);min-height:3px}
+.wkgrid .wb.met i{background:var(--ok)}
+.wkgrid .wb.now i{outline:1.5px solid var(--accent);outline-offset:1px}
+.wkgrid .wb span{font-size:9px;color:var(--text3)}
+.gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.gstats div{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.gstats b{display:block;font-size:19px;font-weight:700;color:var(--text)}
+.gstats span{font-size:10.5px;color:var(--text3)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);margin-bottom:18px}
 .stat{padding:11px 12px 12px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:0}
@@ -1561,6 +1580,36 @@ let weekAnchor=iso(new Date());
 
 function weekStart(k){ const d=parseISO(k); return addDays(d,-((d.getDay()+6)%7)); } // 週一起始
 
+/* ── 每週目標＋連續達標週數 ──
+   一天只要有一組打勾就算「有練」。刻意不做「每天連續打卡」：重訓需要休息日，
+   天天打卡會逼人不休息；改成「每週練到 N 天」與「連續幾週達標」。
+   本週還沒達標不算中斷（週還沒過完），過了週日沒達標才斷。 */
+function trainedDay(k){ const d=S.days[k]; return !!d && d.entries.some(e=>e.sets.some(s=>s.ok)); }
+function weekGoal(){ return S.settings.weekGoal||3; }
+function weekCount(ws){ let n=0; for(let i=0;i<7;i++) if(trainedDay(iso(addDays(ws,i)))) n++; return n; }
+function weekStreak(){
+  const g=weekGoal(); let ws=weekStart(iso(new Date())), n=0;
+  if(weekCount(ws)>=g) n++;
+  ws=addDays(ws,-7);
+  while(n<1000 && weekCount(ws)>=g){ n++; ws=addDays(ws,-7); }
+  return n;
+}
+function goalStats(){
+  const g=weekGoal(), keys=Object.keys(S.days).filter(trainedDay).sort();
+  let best=0, run=0;
+  if(keys.length){
+    let ws=weekStart(keys[0]); const end=weekStart(iso(new Date()));
+    while(ws<=end){ if(weekCount(ws)>=g){ run++; best=Math.max(best,run); } else if(ws<end) run=0; ws=addDays(ws,7); }
+  }
+  return {total:keys.length, best};
+}
+function goalBarHTML(){
+  const g=weekGoal(), n=weekCount(weekStart(iso(new Date()))), st=weekStreak();
+  const dots=Array.from({length:g},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  const txt=n>=g?`<b>本週目標達成</b> ${n}/${g} 天`:`本週練了 <b>${n}</b>/${g} 天${n?`，再 ${g-n} 天達標`:''}`;
+  return `<button class="goalbar ${n>=g?'met':''}" id="goalBar"><span class="gd">${dots}</span><span class="gt">${txt}</span>${st?`<span class="gs">🔥 連續 ${st} 週</span>`:''}</button>`;
+}
+
 function renderWeek(){
   const ws=weekStart(weekAnchor), today=iso(new Date());
   const mid=addDays(ws,3);
@@ -1612,7 +1661,7 @@ function renderDay(){
   // 熱身組不計入訓練總量，否則 40kg×8 的暖身會把數字灌水
   dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
 
-  let h=`<div class="dayhead">
+  let h=goalBarHTML()+`<div class="dayhead">
     <div class="dayttl serif"><span class="wk">${rel||'星期'+WD[d.getDay()]}${rel?' · 星期'+WD[d.getDay()]:''}</span>${d.getMonth()+1} 月 ${d.getDate()} 日</div>
     <div class="focus">${parts.map(p=>`<span class="ptag" style="color:${PARTS[p].c};background:${PARTS[p].c}22">${PARTS[p].n}</span>`).join('')}</div>
   </div>`;
@@ -1651,6 +1700,7 @@ function renderDay(){
     </div>`;
   }
   $('main').innerHTML=h;
+  $('goalBar').onclick=()=>{ menuPage='rec'; openSettings(); };
 
   $('main').querySelectorAll('.card').forEach(c=>{
     c.onclick=ev=>{
@@ -1801,11 +1851,16 @@ function drawSets(en,e,ru,eid){
       inp.onfocus=()=>inp.select();
     });
     row.querySelector('[data-a="ok"]').onclick=()=>{
+      const cw=weekStart(iso(new Date())), before=weekCount(cw);
       s.ok=!s.ok;
       if(s.ok){ if(s.aw==null) s.aw=s.w; if(s.ar==null) s.ar=s.r; }
       const needReps = s.ok && s.amrap && s.ar==null;   // 力竭組沒有目標次數，得問實際做幾下
       save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
       if(s.ok) Rest.afterSet(en,e);
+      if(s.ok && before<weekGoal() && weekCount(cw)>=weekGoal()){
+        const st=weekStreak();
+        setTimeout(()=>toast(`🎉 本週目標 ${weekGoal()} 天達成！${st>1?`已經連續 ${st} 週`:''}`),needReps?1800:0);
+      }
       if(needReps){
         const inp=$('sets').querySelector(`.setrow[data-i="${i}"] input[data-f="r"]`);
         if(inp){ inp.focus(); toast('力竭組請填實際做到幾下'); }
@@ -2610,11 +2665,28 @@ function menuSub(k){
     const ids=new Set();
     for(const d in S.days) for(const en of S.days[d].entries) if(BYID[en.ex]&&bestOf(en.ex).w) ids.add(en.ex);
     for(const id in S.manualMax) if(BYID[id]) ids.add(id);
-    return ids.size?`${ids.size} 個動作有最大重量`:'各動作的最大重量';
+    const st=weekStreak();
+    return `本週 ${weekCount(weekStart(iso(new Date())))}/${weekGoal()} 天${st?` · 連續 ${st} 週`:''}${ids.size?` · ${ids.size} 個動作有紀錄`:''}`;
   }
   if(k==='set') return `${u()==='kg'?'公斤':'磅'} · ${Rest.mode()==='auto'?'自動倒數':'手動倒數'} · 備份還原${Store.ok?'':' <b style="color:var(--warnText)">（無法保存）</b>'}`;
   if(k==='about') return '意見回饋、隱私權、支援';
   return '';
+}
+function goalSectHTML(){
+  const g=weekGoal(), now=weekStart(iso(new Date())), st=weekStreak(), gs=goalStats();
+  const weeks=Array.from({length:12},(_,i)=>{ const ws=addDays(now,-7*(11-i)); return {ws,n:weekCount(ws)}; });
+  return `
+  <div class="sect">
+    <div class="secth"><span class="lbl">每週目標</span><span class="rule"></span></div>
+    <div class="restrow">${[2,3,4,5,6].map(v=>`<button class="pill ${g===v?'on':''}" data-wg="${v}">${v} 天</button>`).join('')}</div>
+    <div class="wkgrid">${weeks.map(({ws,n},i)=>`<div class="wb ${n>=g?'met':''} ${i===11?'now':''}" title="${ws.getMonth()+1}/${ws.getDate()} 那週 ${n} 天"><i style="height:${Math.max(4,Math.round(n/7*56))}px"></i><span>${i===11?'本週':(ws.getMonth()+1)+'/'+ws.getDate()}</span></div>`).join('')}</div>
+    <div class="gstats">
+      <div><b class="num">${st}</b><span>目前連續達標週</span></div>
+      <div><b class="num">${gs.best}</b><span>最長連續週</span></div>
+      <div><b class="num">${gs.total}</b><span>總共練了幾天</span></div>
+    </div>
+    <div class="hintbox">當天只要有一組打勾就算「有練」。綠色長條是達標的那週。不用天天練，休息也是訓練的一部分，所以只算每週有沒有練到目標天數。</div>
+  </div>`;
 }
 function openMenu(){ menuPage=null; openSettings(); }
 function openSettings(){
@@ -2641,7 +2713,13 @@ function openSettings(){
     return;
   }
   if(menuPage==='rec'){
-    openSheet('我的紀錄', maxSectHTML(), foot, ()=>{ wireCommon(); wireBodySect(); });
+    openSheet('我的紀錄', goalSectHTML()+maxSectHTML(), foot, ()=>{
+      wireCommon(); wireBodySect();
+      $('sheetBody').querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{
+        S.settings.weekGoal=+b.dataset.wg; save(); openSettings(); renderAll();
+        toast(`每週目標改為 ${b.dataset.wg} 天`);
+      });
+    });
     return;
   }
   if(menuPage==='about'){
