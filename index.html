@@ -1307,7 +1307,7 @@ function artLayer(ex, opt){
    path 用的是 300×400 的座標（等於 3:4 圖片），從 a 的位置畫到 b 的位置。 */
 const MOTION={
   bench:      {path:'M236 74 L234 164', dur:3.2},             // 右手：推到頂（手臂打直）→ 槓放到胸口
-  squat:      {path:'M214 194 Q230 220 242 248', dur:3.4},    // 臀部旁：站直 → 往後往下坐到底
+  squat:      {path:'M165 165 Q178 195 195 218', dur:3.4},    // 臀部旁：站直 → 往後往下坐到底
   latpulldown:{path:'M264 58 L264 126', dur:3.2},             // 右手：手臂伸直在頭上 → 槓拉到上胸
   deadlift:   {path:'M70 196 L104 188', dur:3.2},             // 臀部：髖往後折 → 髖往前推、站直
   ohp:        {path:'M214 128 L214 54', dur:3.2},             // 右手：槓在肩前 → 推過頭頂
@@ -1339,7 +1339,7 @@ const MOTION={
   preacher:   {path:'M250 228 Q268 160 218 118', dur:3.0},
   cablecurl:  {path:'M156 206 Q200 160 172 98', dur:3.0},
   cableohtri: {path:'M140 92 Q195 50 244 84', dur:3.0},
-  hanglegraise:{path:'M190 375 Q250 340 272 236', dur:3.0},
+  hanglegraise:{path:'M92 380 Q230 360 272 236', dur:3.0},
   abcrunch:   {path:'M230 130 Q245 152 240 180', dur:3.0},
   backext:    {path:'M255 265 Q292 160 245 62', dur:3.0},
   cablecrunch:{path:'M208 132 Q242 170 240 222', dur:3.0},
@@ -1366,7 +1366,7 @@ const MOTION={
   machinerow: {path:'M232 148 L142 156', dur:3.0},
 };
 /* 圖片換新時把 ART_V 加一，讓手機不要繼續顯示舊圖 */
-const ART_V=29;
+const ART_V=30;
 function motionLayer(ex){
   const m=MOTION[ex.id];
   if(!m || ex.custom) return artLayer(ex);
