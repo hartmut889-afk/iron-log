@@ -1346,7 +1346,7 @@ const MOTION={
   russian:    {path:'M240 255 Q150 205 55 250', dur:3.0},
   abwheel:    {path:'M72 118 Q58 150 62 186', dur:3.0},
   assistpullup:{path:'M140 95 L140 32', dur:3.0},
-  legcurl:    {path:'M32 215 Q26 280 48 305', dur:3.0},
+  legcurl:    {path:'M38 250 Q30 285 46 312', dur:3.0},
   reversepecdeck:{path:'M160 138 Q220 118 270 140', dur:3.0},
   pullup:     {path:'M150 150 L150 58', dur:3.0},
   legpress:   {path:'M240 140 L250 90', dur:3.0},
@@ -1361,12 +1361,12 @@ const MOTION={
   skull:      {path:'M262 120 Q250 150 232 160', dur:3.0},
   hipabduction:{path:'M178 222 L236 214', dur:3.0},
   hipadduction:{path:'M232 220 L176 214', dur:3.0},
-  calfraise:  {path:'M96 352 L100 330', dur:3.0},
+  calfraise:  {path:'M110 336 L112 314', dur:3.0},
   frontsquat: {path:'M140 80 L140 145', dur:3.0},
   machinerow: {path:'M232 148 L142 156', dur:3.0},
 };
 /* 圖片換新時把 ART_V 加一，讓手機不要繼續顯示舊圖 */
-const ART_V=27;
+const ART_V=28;
 function motionLayer(ex){
   const m=MOTION[ex.id];
   if(!m || ex.custom) return artLayer(ex);
