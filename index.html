@@ -2025,7 +2025,7 @@ function renderDay(){
       <button class="btn gho" id="saveTpl">存成範本</button>
       <button class="btn gho" id="clearDay">清空本日</button>
     </div>`;
-    h+=coolCardHTML(dd);
+    if(k===today) h+=coolCardHTML(dd);   // 補記過去的課表不需要收操，只在今天出現
   } else {
     h+=`<div class="empty">
       <h3>這天還沒有課表</h3>
@@ -2419,7 +2419,7 @@ const Rest=(()=>{
 
 /* ═══════════════════════════════════════════════════════
    收操伸展
-   不用自己加：當天組數全部打勾時跳一行提示＋「開始收操」；那天頁面最下面也有一張小卡片（打勾≥1組就出現，哪一天都可以），
+   不用自己加：當天組數全部打勾時跳一行提示＋「開始收操」；今天頁面最下面也有一張小卡片（打勾≥1組就出現）。只限今天：補記別天的紀錄不需要收操，
    依今天練的部位自動配 3～4 個伸展，按一下就逐個倒數，每個都可以略過。
    伸展是停住不動的動作，所以只用一張靜態圖（img/stretch/<id>.webp），跟棒式一樣不做動圖。
    side:true 的動作要左右各做一次，秒數是兩邊合計，做到一半會嗶一聲提示換邊。
@@ -2567,7 +2567,7 @@ const Cool=(()=>{
   }
   function offer(k){
     const dd=dayOf(k);
-    if(dd.cool||dd.coolSkip){ toast('今天的組數全部完成，辛苦了！'); return; }
+    if(k!==iso(new Date())||dd.cool||dd.coolSkip){ toast('今天的組數全部完成，辛苦了！'); return; }
     toast(`全部完成！收操 ${mins(pick(dd).ids)} 分鐘？`,{label:'開始收操',ms:10000,run:()=>start(k)});
   }
   return {card, start, skip, pick, offer};
