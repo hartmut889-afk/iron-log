@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>鐵日誌</title>
-<meta name="description" content="個人健身課表與訓練紀錄：規劃每日訓練、記錄最大重量與組數，內建 40 個動作的圖示、出力方向與動作要領。">
+<meta name="description" content="個人健身課表與訓練紀錄：規劃每日訓練、記錄最大重量與組數，內建 76 個動作（含居家自重與彈力帶）的圖示、出力方向與動作要領。">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
@@ -546,7 +546,9 @@ const PARTS = {
   chest:{n:'胸',c:'#D98B45'}, back:{n:'背',c:'#5D91AA'}, legs:{n:'腿',c:'#7E9B5A'},
   shoulders:{n:'肩',c:'#C4655C'}, arms:{n:'臂',c:'#9B7FB8'}, core:{n:'核心',c:'#C2A32E'}
 };
-const EQ = { barbell:'槓鈴', dumbbell:'啞鈴', machine:'機械／滑輪', body:'自體重' };
+const EQ = { barbell:'槓鈴', dumbbell:'啞鈴', machine:'機械／滑輪', body:'自體重', band:'彈力帶' };
+const HOME_EQ = ['body','band'], HOME_NO = ['dips','pullup','hanglegraise'];   // 動作庫「居家」篩選：不用器材或只要彈力帶（要單槓、雙槓的排除）
+const isHome = e => HOME_EQ.includes(e.eq) && !HOME_NO.includes(e.id);
 
 /* 姿勢角度一律為「畫面角度」：0=下、90=右、180=上、-90=左 */
 const STAND = { torso:180, sh:[-8,8], el:[-8,8], hip:[-3,3], kn:[-2,2] };
@@ -1157,9 +1159,173 @@ const DB = [
  br:'捲腹吐氣，回位吸氣',
  f:{v:'front', p:P({torso:206, sh:[-150,150], el:[-120,120], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
     eq:['seatBack'], ar:[{at:'chest',d:[0,-1],l:18}]},
- d:[3,15,60]}
+ d:[3,15,60]},
+
+/* ── 居家：自重 ───────────────────────────────────────
+   FB 使用者反映「在家也想練」：不用器材、或只要一條彈力帶就能做的動作。 */
+{id:'bwsquat', n:'徒手深蹲', en:'Bodyweight Squat', part:'legs', eq:'body',
+ pri:['quad','glu'], sec:['ham','abs'], force:'下肢推',
+ fn:'雙腳踩穩地面，臀部往後往下坐，再用腳把地面踩開站起來。',
+ cues:['雙腳與肩同寬，腳尖微微朝外','臀部像要坐椅子一樣往後坐','膝蓋跟著腳尖方向，不要內夾','雙手可以往前伸幫助平衡'],
+ bad:['膝蓋往內倒','腳跟離地、重心跑到腳尖'],
+ br:'下蹲吸氣，站起吐氣',
+ f:{v:'front', p:P({torso:194, sh:[-92,92], el:[-92,92], hip:[-56,56], kn:[16,-16], dy:-2, s:.92}),
+    eq:[], ar:[{at:'hip',d:[0,-1],l:24}]},
+ d:[3,15,60]},
+
+{id:'glutebridge', n:'臀橋', en:'Glute Bridge', part:'legs', eq:'body',
+ pri:['glu'], sec:['ham','esp'], force:'髖伸展',
+ fn:'仰躺屈膝，用臀部把骨盆往天花板推，肩膀到膝蓋成一直線。',
+ cues:['腳跟靠近臀部、踩穩地面','先收腹再夾臀把髖推上去','頂端停一秒，感覺臀部用力','肋骨往下收，不要用腰拱起來'],
+ bad:['用下背拱起代替臀部出力','膝蓋往外倒或往內夾'],
+ br:'推起吐氣，下放吸氣',
+ f:{v:'side', p:P({torso:-90, sh:[64,80], el:[58,86], hip:[86,94], kn:[-3,3], dy:-4, s:.92}),
+    eq:['floor'], ar:[{at:'hip',d:[0,-1],l:20}]},
+ d:[3,15,45]},
+
+{id:'kneepushup', n:'跪姿伏地挺身', en:'Knee Push-up', part:'chest', eq:'body',
+ pri:['ch'], sec:['tri','del'], force:'水平推',
+ fn:'膝蓋著地的伏地挺身，降低難度，先把胸推的動作練穩。',
+ cues:['膝蓋到頭成一直線，屁股不要翹','雙手略寬於肩','手肘往後 45 度','胸口貼近地面再推起'],
+ bad:['屁股往後坐變成折角','只做半程沒有下到底'],
+ br:'下放吸氣，推起吐氣',
+ f:{v:'front', p:P({torso:-112, sh:[2,-2], el:[2,-2], hip:[63,63], kn:[63,63], dy:4, s:.88}),
+    eq:['floor'], ar:[{at:'shoulderR',d:[0,-1],l:22}]},
+ d:[3,12,60]},
+
+{id:'diamondpushup', n:'窄距伏地挺身', en:'Close-grip Push-up', part:'arms', eq:'body',
+ pri:['tri'], sec:['ch','del'], force:'水平推',
+ fn:'雙手靠近放在胸口下方，手肘貼著身體，主要練手臂後側的三頭肌。',
+ cues:['雙手距離比肩窄，大約一個手掌寬','手肘貼著身體往後彎','身體維持一直線','太難可以改成跪姿'],
+ bad:['手肘往外開變成一般伏地挺身','腰部下塌'],
+ br:'下放吸氣，推起吐氣',
+ f:{v:'front', p:P({torso:-112, sh:[2,-2], el:[2,-2], hip:[63,63], kn:[63,63], dy:4, s:.88}),
+    eq:['floor'], ar:[{at:'shoulderR',d:[0,-1],l:22}]},
+ d:[3,10,60]},
+
+{id:'benchdip', n:'椅子撐體', en:'Bench Dip', part:'arms', eq:'body',
+ pri:['tri'], sec:['del','ch'], force:'垂直推',
+ fn:'雙手撐在身後的椅子邊緣，彎手肘讓身體往下，再推直手臂撐起來。',
+ cues:['椅子要穩，靠牆放更安全','手指朝前，抓住椅子邊緣','手肘往正後方彎，不要往外開','臀部貼近椅子垂直上下'],
+ bad:['下得太深讓肩膀前面卡痛','身體離椅子太遠'],
+ br:'下放吸氣，撐起吐氣',
+ f:{v:'front', p:P({torso:188, sh:[-5,7], el:[-4,6], hip:[86,94], kn:[6,-6], dy:-6, s:.9}),
+    eq:[], ar:[{at:'hip',d:[0,-1],l:24}]},
+ d:[3,12,60]},
+
+{id:'superman', n:'超人式', en:'Superman', part:'back', eq:'body',
+ pri:['esp'], sec:['glu','rdel'], force:'背伸展',
+ fn:'趴在地上，同時把手和腳抬離地面，像超人飛行的姿勢，練下背與臀部。',
+ cues:['臉朝下，脖子保持自然','手腳同時離地，抬一點點就好','頂端停 1～2 秒','動作要慢、要穩'],
+ bad:['頭用力往上仰','甩動借力'],
+ br:'抬起吐氣，放下吸氣',
+ f:{v:'front', p:P({torso:-90, sh:[-170,170], el:[-176,176], hip:[86,94], kn:[90,90], dy:8, s:.82}),
+    eq:['floor'], ar:[{at:'chest',d:[0,-1],l:14}]},
+ d:[3,12,45]},
+
+{id:'crunch', n:'捲腹', en:'Crunch', part:'core', eq:'body',
+ pri:['abs'], sec:['obl'], force:'脊椎屈曲',
+ fn:'仰躺屈膝，用腹肌把肩膀捲離地面，不是用手拉頭。',
+ cues:['雙手輕放耳旁或交叉胸前','下巴和胸口留一個拳頭的距離','想像肋骨往骨盆靠近','下背保持貼地'],
+ bad:['用手把頭往前拉','整個人坐起來變成仰臥起坐'],
+ br:'捲起吐氣，放下吸氣',
+ f:{v:'front', p:P({torso:206, sh:[-150,150], el:[-120,120], hip:[86,94], kn:[6,-6], dy:8, s:.84}),
+    eq:['floor'], ar:[{at:'chest',d:[0,-1],l:18}]},
+ d:[3,20,45]},
+
+{id:'mountainclimber', n:'登山者', en:'Mountain Climber', part:'core', eq:'body',
+ pri:['abs'], sec:['hipf','del'], force:'抗伸展＋屈髖',
+ fn:'撐在高棒式，左右腳輪流往胸口提膝，像原地爬山。',
+ cues:['雙手在肩膀正下方','屁股和肩膀同高，不要翹','膝蓋往胸口拉，腳輕點地','先求穩再求快'],
+ bad:['屁股翹高','肩膀跑到手的後面'],
+ br:'保持規律呼吸，不要憋氣',
+ f:{v:'front', p:P({torso:-112, sh:[2,-2], el:[2,-2], hip:[63,20], kn:[63,-60], dy:4, s:.88}),
+    eq:['floor'], ar:[{at:'kneeR',d:[-1,0],l:18}]},
+ d:[3,30,45], unitReps:'秒'},
+
+/* ── 居家：彈力帶 ─────────────────────────────────────
+   彈力帶的阻力看顏色／磅數，這裡重量欄可以不填，記次數就好。 */
+{id:'bandrow', n:'彈力帶划船', en:'Band Row', part:'back', eq:'band',
+ pri:['lat','rho'], sec:['bic','rdel'], force:'水平拉',
+ fn:'坐著把彈力帶勾在腳底，雙手往腹部拉，練背部中間。',
+ cues:['坐直挺胸，腳伸直把帶子勾在腳底','手肘貼著身體往後拉','拉到底時兩邊肩胛骨往中間夾','慢慢放回，不要被彈回去'],
+ bad:['身體往後倒用腰拉','聳肩'],
+ br:'拉回吐氣，放開吸氣',
+ f:{v:'back', p:P({torso:172, sh:[-98,-86], el:[-94,-88], hip:[-86,-94], kn:[-20,-14], dy:2, s:.86}),
+    eq:[], ar:[{at:'bar',d:[1,0],l:24}]},
+ d:[3,15,45]},
+
+{id:'bandpress', n:'彈力帶胸推', en:'Band Chest Press', part:'chest', eq:'band',
+ pri:['ch'], sec:['tri','del'], force:'水平推',
+ fn:'彈力帶繞過背後，雙手握住往前推，像站著做臥推。',
+ cues:['帶子繞過上背，兩手各握一端','手肘略低於肩，往前推到手臂打直','推到底時兩手靠近','慢慢收回到胸口旁'],
+ bad:['聳肩、脖子用力','腰往前挺'],
+ br:'推出吐氣，收回吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-92,92], el:[-96,96], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:[], ar:[{at:'handL',d:[0,-1],l:18},{at:'handR',d:[0,-1],l:18}]},
+ d:[3,15,45]},
+
+{id:'bandohp', n:'彈力帶肩推', en:'Band Overhead Press', part:'shoulders', eq:'band',
+ pri:['del','sdel'], sec:['tri'], force:'垂直推',
+ fn:'雙腳踩住彈力帶，雙手從肩膀往頭頂推。',
+ cues:['雙腳踩住帶子中間，與肩同寬','手從肩膀高度開始','往正上方推到手臂打直','收腹，不要往後仰'],
+ bad:['腰往後拱','手肘往後跑'],
+ br:'推起吐氣，放下吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-172,172], el:[-176,176], hip:[-3,3], kn:[-2,2], dy:8, s:.86}),
+    eq:[], ar:[{at:'handL',d:[0,-1],l:18},{at:'handR',d:[0,-1],l:18}]},
+ d:[3,12,60]},
+
+{id:'bandlateral', n:'彈力帶側平舉', en:'Band Lateral Raise', part:'shoulders', eq:'band',
+ pri:['sdel'], sec:['tra'], force:'肩外展',
+ fn:'雙腳踩住彈力帶，雙手往身體兩側抬到與肩同高。',
+ cues:['手肘微彎固定角度','手往兩側抬，不是往前','抬到與肩同高就好','慢慢放下'],
+ bad:['聳肩用斜方肌提','甩身體借力'],
+ br:'抬起吐氣，放下吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-96,96], el:[-100,100], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:[], ar:[{at:'handL',d:[-.15,-1],l:18,c:-5},{at:'handR',d:[.15,-1],l:18,c:5}]},
+ d:[3,15,45]},
+
+{id:'bandcurl', n:'彈力帶彎舉', en:'Band Biceps Curl', part:'arms', eq:'band',
+ pri:['bic'], sec:['fore'], force:'肘屈曲',
+ fn:'雙腳踩住彈力帶，手心朝前往上彎舉。',
+ cues:['手肘貼著身體不動','只動前臂往上彎','頂端用力夾一下','慢慢放到手臂快打直'],
+ bad:['身體往後仰借力','手肘往前跑'],
+ br:'彎起吐氣，放下吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-8,8], el:[-150,150], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:[], ar:[{at:'handL',d:[.1,-1],l:18,c:7}]},
+ d:[3,15,45]},
+
+{id:'bandtri', n:'彈力帶過頭三頭伸展', en:'Band Overhead Triceps Extension', part:'arms', eq:'band',
+ pri:['tri'], sec:[], force:'肘伸展',
+ fn:'一腳踩住彈力帶，雙手握在頭後方，往上把手臂伸直。',
+ cues:['上臂貼近耳朵、固定不動','只有手肘彎曲和伸直','伸到頂時手臂打直','收腹不要拱腰'],
+ bad:['手肘往外開','腰往前挺'],
+ br:'伸直吐氣，彎曲吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-172,172], el:[-118,118], hip:[-3,3], kn:[-2,2], dy:8, s:.86}),
+    eq:[], ar:[{at:'handL',d:[0,-1],l:20}]},
+ d:[3,15,45]},
+
+{id:'bandpullapart', n:'彈力帶拉開', en:'Band Pull-apart', part:'shoulders', eq:'band',
+ pri:['rdel'], sec:['rho','tra'], force:'水平外展',
+ fn:'雙手在胸前握住彈力帶，往兩側拉開到胸口，練肩膀後側和上背，改善圓肩。',
+ cues:['手臂伸直在胸前，與肩同高','往兩側拉開，帶子碰到胸口','肩胛骨往中間夾','慢慢收回'],
+ bad:['聳肩','手肘彎太多變成划船'],
+ br:'拉開吐氣，收回吸氣',
+ f:{v:'front', p:P({torso:180, sh:[-92,92], el:[-92,92], hip:[-3,3], kn:[-2,2], dy:0, s:.92}),
+    eq:[], ar:[{at:'handL',d:[-1,0],l:18},{at:'handR',d:[1,0],l:18}]},
+ d:[3,15,45]},
+
+{id:'bandwalk', n:'彈力帶側走', en:'Banded Lateral Walk', part:'legs', eq:'band',
+ pri:['glu'], sec:['quad'], force:'髖外展',
+ fn:'彈力帶套在膝蓋上方，半蹲姿勢往旁邊橫著走，練臀部側邊。',
+ cues:['帶子套在膝蓋上方或腳踝','微蹲，臀部往後坐一點','側跨一步，另一腳跟上，帶子保持張力','身體不要左右搖晃'],
+ bad:['站太直，臀部沒出力','膝蓋往內夾'],
+ br:'保持規律呼吸',
+ f:{v:'front', p:P({torso:188, sh:[-8,8], el:[-8,8], hip:[-30,30], kn:[10,-10], dy:-2, s:.92}),
+    eq:[], ar:[{at:'kneeR',d:[1,0],l:18}]},
+ d:[3,12,45]}
 ];
-/* 內建 60 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
+/* 內建 76 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
    自訂動作沒有圖，會退回 figureSVG() 畫的人形示意圖；插畫載不到時也一樣。 */
 DB.forEach(e=>{ if(!e.custom) e.art=e.id; });
 
@@ -1407,9 +1573,26 @@ const MOTION={
   calfraise:  {path:'M110 336 L112 314', dur:3.0},
   frontsquat: {path:'M140 80 L140 145', dur:3.0},
   machinerow: {path:'M232 148 L142 156', dur:3.0},
+  // 居家：自重＋彈力帶
+  bwsquat:    {path:'M140 185 Q118 225 100 255', dur:3.0},
+  glutebridge:{path:'M165 268 L160 222', dur:3.0},
+  kneepushup: {path:'M200 150 L185 222', dur:3.0},
+  diamondpushup:{path:'M135 150 L140 192', dur:3.0},
+  benchdip:   {path:'M90 130 L90 185', dur:3.0},
+  superman:   {path:'M268 222 L268 182', dur:3.0},
+  crunch:     {path:'M262 182 Q262 160 245 150', dur:3.0},
+  mountainclimber:{path:'M235 235 L165 250', dur:2.4},
+  bandrow:    {path:'M165 228 L112 226', dur:3.0},
+  bandpress:  {path:'M210 132 L255 100', dur:3.0},
+  bandohp:    {path:'M222 110 L218 28', dur:3.0},
+  bandlateral:{path:'M197 205 Q250 160 268 68', dur:3.0},
+  bandcurl:   {path:'M207 220 Q228 160 200 102', dur:3.0},
+  bandtri:    {path:'M175 80 L190 25', dur:3.0},
+  bandpullapart:{path:'M150 105 Q100 98 60 100', dur:3.0},
+  bandwalk:   {path:'M195 365 L245 365', dur:3.0},
 };
 /* 圖片換新時把 ART_V 加一，讓手機不要繼續顯示舊圖 */
-const ART_V=30;
+const ART_V=32;
 function motionLayer(ex){
   const m=MOTION[ex.id];
   if(!m || ex.custom) return artLayer(ex);
@@ -1566,7 +1749,8 @@ const TPL_SEED=[
   {name:'拉日 · 背二頭',   accent:'#5D91AA', ids:['deadlift','pullup','row','facepull','bbcurl']},
   {name:'腿日 · 下肢',     accent:'#7E9B5A', ids:['squat','rdl','legpress','lunge','calfraise','plank']},
   {name:'Full Body A',    accent:'#C4655C', ids:['hipthrust','splitsquat','latpulldown','bench','lateral','hipabduction']},
-  {name:'Full Body B',    accent:'#9B7FB8', ids:['rdl','squat','cablerow','lateral','facepull','glutekickback']}
+  {name:'Full Body B',    accent:'#9B7FB8', ids:['rdl','squat','cablerow','lateral','facepull','glutekickback']},
+  {name:'居家 · 徒手＋彈力帶', accent:'#7E9B5A', ids:['bwsquat','kneepushup','bandrow','glutebridge','bandlateral','crunch'], home:true}
 ];
 function mkEntry(exId){
   const e=BYID[exId]; if(!e) return null;
@@ -1642,6 +1826,23 @@ const toU=kg=>kg==null?null:(u()==='kg'?kg:kg*KGLB);
 const toKg=v=>v==null?null:(u()==='kg'?v:v/KGLB);
 function fmt(n,dp){ if(n==null||!isFinite(n)) return '–'; const r=Math.round(n*(dp?10:1))/(dp?10:1); return String(r).replace(/\.0$/,''); }
 const dispW=kg=>fmt(toU(kg),true);
+/* 彈力帶動作：重量欄記的是彈力帶上標的磅數（顯示 lb），不受公斤/磅設定影響、不換算。
+   彈力帶越拉越緊，磅數只是大概，所以不算估算 1RM、不算進訓練總量。 */
+const isBandEx=e=>!!e&&e.eq==='band';
+const wUnit=e=>isBandEx(e)?'lb':u();
+const toUe=(e,v)=>v==null?null:(isBandEx(e)?v:toU(v));
+const toKge=(e,v)=>v==null?null:(isBandEx(e)?v:toKg(v));
+const dispWe=(e,v)=>isBandEx(e)?fmt(v,true):dispW(v);
+const volOf=entries=>{ let v=0; entries.forEach(en=>{ if(isBandEx(BYID[en.ex])) return;
+  en.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) v+=w*r; }}); }); return v; };
+/* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數 */
+const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:['最大重量','估算 1RM'];
+const prV=(e,b)=>isBandEx(e)
+  ? [`${dispWe(e,b.w)}<em>lb</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
+  : [`${dispW(b.w)}<em>${u()}</em>`, `${dispW(b.e1)}<em>${u()}</em>`];
+const prCells=(e,b)=>{ const k=prK(e), v=prV(e,b);
+  return `<div class="prcell hi"><div class="k">${k[0]}</div><div class="v num">${v[0]}</div></div>
+      <div class="prcell"><div class="k">${k[1]}</div><div class="v num">${v[1]}</div></div>`; };
 
 /* 由所有紀錄推導最佳成績 */
 /* Epley 在高次數會嚴重高估：力竭組做到 65kg×18 會算出 1RM 104kg，
@@ -1650,7 +1851,8 @@ const E1_MAX_REPS = 12;
 const epley = (kg,rp) => kg*(1+rp/30);
 
 function bestOf(exId, before){
-  let w=0,e1=0,wd=null,ed=null,lastDate=null,lastSets=null;
+  let w=0,e1=0,wd=null,ed=null,lastDate=null,lastSets=null,rmax=0;
+  const band=isBandEx(BYID[exId]);
   for(const k of Object.keys(S.days)){
     for(const en of S.days[k].entries){
       if(en.ex!==exId) continue;
@@ -1661,7 +1863,8 @@ function bestOf(exId, before){
         if(!kg||!rp) continue;
         any=true;
         if(kg>w){w=kg;wd=k;}
-        if(rp<=E1_MAX_REPS){
+        if(rp>rmax) rmax=rp;
+        if(!band&&rp<=E1_MAX_REPS){
           const e=epley(kg,rp);
           if(e>e1){e1=e;ed=k;}
         }
@@ -1675,10 +1878,10 @@ function bestOf(exId, before){
   const mm=S.manualMax[exId];
   if(mm&&mm.w>0){
     if(mm.w>w){ w=mm.w; wd=null; }
-    const me=epley(mm.w, Math.min(mm.r||1, E1_MAX_REPS));
-    if(me>e1){ e1=me; ed=null; }
+    if(!band){ const me=epley(mm.w, Math.min(mm.r||1, E1_MAX_REPS));
+    if(me>e1){ e1=me; ed=null; } }
   }
-  return {w:w||null,e1:e1||null,wd,ed,lastDate,lastSets};
+  return {w:w||null,e1:e1||null,wd,ed,lastDate,lastSets,rmax:rmax||null};
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1757,8 +1960,8 @@ function schemeLine(en){
   const rTxt=same(rs)?`${rs[0]}`:(rs.length?`${Math.min(...rs)}–${Math.max(...rs)}`:'–');
   const tail=work.some(s=>s.amrap)?'<span style="color:var(--accent)">＋力竭</span>':'';
   if(!ws.length) return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} ${tail} · <span style="color:var(--text3)">未設重量</span>`;
-  const wTxt=same(ws)?dispW(ws[0]):`${dispW(Math.min(...ws))}–${dispW(Math.max(...ws))}`;
-  return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} @ <b>${wTxt}</b> ${u()} ${tail}`;
+  const wTxt=same(ws)?dispWe(e,ws[0]):`${dispWe(e,Math.min(...ws))}–${dispWe(e,Math.max(...ws))}`;
+  return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} @ <b>${wTxt}</b> ${wUnit(e)} ${tail}`;
 }
 
 function renderDay(){
@@ -1767,9 +1970,8 @@ function renderDay(){
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
   const setsAll=dd.entries.reduce((a,e)=>a+e.sets.length,0);
   const setsDone=dd.entries.reduce((a,e)=>a+e.sets.filter(s=>s.ok).length,0);
-  let vol=0;
-  // 熱身組不計入訓練總量，否則 40kg×8 的暖身會把數字灌水
-  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
+  // 熱身組不計入訓練總量，否則 40kg×8 的暖身會把數字灌水；彈力帶的磅數也不算
+  const vol=volOf(dd.entries);
 
   let h=goalBarHTML()+`<div class="dayhead">
     <div class="dayttl serif"><span class="wk">${rel||'星期'+WD[d.getDay()]}${rel?' · 星期'+WD[d.getDay()]:''}</span>${d.getMonth()+1} 月 ${d.getDate()} 日</div>
@@ -1875,15 +2077,14 @@ function openDetail(eid){
   const b=bestOf(e.id, sel);
   const ru=e.unitReps||'下';
   const lastTxt=b.lastDate
-    ? `${parseISO(b.lastDate).getMonth()+1}/${parseISO(b.lastDate).getDate()}　${b.lastSets.map(s=>`${dispW(s.aw!=null?s.aw:s.w)}×${s.ar!=null?s.ar:s.r}`).join('、')}`
+    ? `${parseISO(b.lastDate).getMonth()+1}/${parseISO(b.lastDate).getDate()}　${b.lastSets.map(s=>`${dispWe(e,s.aw!=null?s.aw:s.w)}×${s.ar!=null?s.ar:s.r}`).join('、')}`
     : '尚無完成紀錄';
 
   const html=`
   <div class="dtop">
     <div class="dfig" data-intro="${e.id}" role="button" tabindex="0">${artLayer(e)}<span class="hint">看動作說明</span></div>
     <div class="prgrid">
-      <div class="prcell hi"><div class="k">最大重量</div><div class="v num">${dispW(b.w)}<em>${u()}</em></div></div>
-      <div class="prcell"><div class="k">估算 1RM</div><div class="v num">${dispW(b.e1)}<em>${u()}</em></div></div>
+      ${prCells(e,b)}
       <div class="lastlog"><span style="color:var(--text3)">上次</span><b class="num">${lastTxt}</b></div>
     </div>
   </div>
@@ -1928,8 +2129,7 @@ function openDetail(eid){
 function refreshTop(en,e,eid){
   const b=bestOf(e.id, sel);
   const vs=$('sheetBody').querySelectorAll('.prcell .v');
-  if(vs[0]) vs[0].innerHTML=`${dispW(b.w)}<em>${u()}</em>`;
-  if(vs[1]) vs[1].innerHTML=`${dispW(b.e1)}<em>${u()}</em>`;
+  const pv=prV(e,b); if(vs[0]) vs[0].innerHTML=pv[0]; if(vs[1]) vs[1].innerHTML=pv[1];
   drawMix(en,e,b,eid);
 }
 function drawSets(en,e,ru,eid){
@@ -1942,7 +2142,7 @@ function drawSets(en,e,ru,eid){
     const rPlace=s.amrap?'力竭':'–';
     return `<div class="setrow ${s.ok?'on':''} ${s.warm?'warm':''} ${s.amrap?'amrap':''}" data-i="${i}">
       <span class="setno num">${no}</span>
-      <span class="fld"><input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${w!=null?fmt(toU(w),true):''}" placeholder="–" aria-label="第${no}組重量"><u>${u()}</u></span>
+      <span class="fld"><input type="number" inputmode="decimal" step="${isBandEx(e)?1:0.5}" min="0" data-f="w" value="${w!=null?fmt(toUe(e,w),true):''}" placeholder="–" aria-label="第${no}組${isBandEx(e)?'彈力帶磅數':'重量'}"><u>${wUnit(e)}</u></span>
       <span class="setx">×</span>
       <span class="fld"><input type="number" inputmode="numeric" step="1" min="0" data-f="r" value="${r!=null?r:''}" placeholder="${rPlace}" aria-label="第${no}組次數"><u>${ru}</u></span>
       <button class="chk" data-a="ok" aria-label="標記完成"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
@@ -1955,7 +2155,7 @@ function drawSets(en,e,ru,eid){
     row.querySelectorAll('input').forEach(inp=>{
       inp.onchange=()=>{
         const v=inp.value===''?null:parseFloat(inp.value);
-        if(inp.dataset.f==='w'){ const kg=v==null?null:toKg(v); if(s.ok) s.aw=kg; else { s.w=kg; s.aw=null; } }
+        if(inp.dataset.f==='w'){ const kg=toKge(e,v); if(s.ok) s.aw=kg; else { s.w=kg; s.aw=null; } }
         else { if(s.ok) s.ar=v; else { s.r=v; s.ar=null; } }
         save(); refreshTop(en,e,eid); renderAll();
       };
@@ -2022,6 +2222,12 @@ function applySets(en,e,eid,make,msg){
 
 function drawMix(en,e,b,eid){
   const box=$('mix'), note=$('mixnote'); if(!box) return;
+  if(isBandEx(e)){
+    box.innerHTML=`<div class="mixr" style="display:block"><span class="g">彈力帶不算配重</span><br>
+      <span class="s">重量欄填彈力帶上標的磅數（範圍就填最大值，例如 15–35 lb 填 35）。想進步就先加次數，輕鬆做到 15 下以上再換更強的帶子。</span></div>`;
+    note.textContent='';
+    return;
+  }
   if(!b.e1){
     box.innerHTML=`<div class="mixr" style="display:block"><span class="g">還沒有配重建議</span><br>
       <span class="s">填入重量並打勾任一組，或到動作說明頁設定最大重量，這裡就會算出配重</span></div>`;
@@ -2241,11 +2447,10 @@ function openIntro(exId,backTo){
   <div class="sect">
     <div class="secth"><span class="lbl">我的紀錄</span><span class="rule"></span></div>
     <div class="prgrid" style="grid-template-columns:1fr 1fr">
-      <div class="prcell hi"><div class="k">最大重量</div><div class="v num">${dispW(b.w)}<em>${u()}</em></div></div>
-      <div class="prcell"><div class="k">估算 1RM</div><div class="v num">${dispW(b.e1)}<em>${u()}</em></div></div>
+      ${prCells(e,b)}
       <div class="lastlog"><span style="color:var(--text3)">${b.wd?`達成於 ${b.wd}`:(b.w?'手動設定':'還沒有紀錄，練完打勾就會出現')}</span></div>
     </div>
-    <button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>
+    ${isBandEx(e)?'':`<button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>`}
     <div id="maxBox"></div>
   </div>`;
 
@@ -2257,7 +2462,7 @@ function openIntro(exId,backTo){
     $('closeIntro').onclick=closeSheet;
     if(backTo){ $('backDetail').onclick=()=>openDetail(backTo); }
     else { $('addFromIntro').onclick=()=>{ addToDay([exId]); closeSheet(); }; }
-    $('setMax').onclick=()=>drawMaxForm(exId,e,backTo);
+    if($('setMax')) $('setMax').onclick=()=>drawMaxForm(exId,e,backTo);
   });
 }
 
@@ -2339,7 +2544,7 @@ function openLibrary(){
     const pf=$('libParts'), ef=$('libEqs');
     pf.innerHTML=`<button class="pill on" data-v="all">全部部位</button>`+
       Object.entries(PARTS).map(([k,v])=>`<button class="pill" data-v="${k}">${v.n}</button>`).join('');
-    ef.innerHTML=`<button class="pill on" data-v="all">全部器材</button>`+
+    ef.innerHTML=`<button class="pill on" data-v="all">全部器材</button><button class="pill" data-v="home">🏠 居家</button>`+
       Object.entries(EQ).map(([k,v])=>`<button class="pill" data-v="${k}">${v}</button>`).join('');
     pf.querySelectorAll('.pill').forEach(p=>p.onclick=()=>{ libPart=p.dataset.v;
       pf.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===p)); drawLib(); });
@@ -2356,7 +2561,7 @@ function drawLib(){
   const list=$('libList'); if(!list) return;
   const res=DB.filter(e=>
     (libPart==='all'||e.part===libPart) &&
-    (libEq==='all'||e.eq===libEq) &&
+    (libEq==='all'||(libEq==='home'?isHome(e):e.eq===libEq)) &&
     (!libQ||e.n.toLowerCase().includes(libQ)||(e.en||'').toLowerCase().includes(libQ))
   );
   if(!res.length){ list.innerHTML=`<div class="nores">找不到符合的動作<br>可以用下方「新增自訂動作」建立</div>`; }
@@ -2380,7 +2585,7 @@ function addToDay(ids){
   ids.forEach(id=>{
     const en=mkEntry(id); if(!en) return;
     const b=bestOf(id);
-    if(b.w) en.sets.forEach(s=>s.w=Math.round((b.w*0.8)/2.5)*2.5||b.w);
+    if(b.w) en.sets.forEach(s=>s.w=isBandEx(BYID[id])?b.w:(Math.round((b.w*0.8)/2.5)*2.5||b.w));
     dd.entries.push(en);
   });
   save(); renderAll(); toast(`已加入 ${ids.length} 個動作`);
@@ -2591,7 +2796,7 @@ async function shareData(k){
   const dd=dayOf(k), d=parseISO(k), rows=shareRows(k);
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
   let setsDone=0, vol=0;
-  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ setsDone++; const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
+  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm) setsDone++; })); vol=volOf(dd.entries);
   const isNow=iso(weekStart(k))===iso(weekStart(iso(new Date())));
   const nth=Object.keys(S.days).filter(x=>x<=k&&trainedDay(x)).length;   // 第幾次訓練
   const hero=rows.find(r=>r.pr&&r.e.art)||rows.find(r=>r.e.art)||null;
@@ -2606,7 +2811,7 @@ const FONT={
   mono:'ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace'
 };
 function topSetTxt(r,sep){ const ru=r.e.unitReps||'下';
-  return r.top.kg?`${dispW(r.top.kg)}${sep||' '}${u()} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
+  return r.top.kg?`${dispWe(r.e,r.top.kg)}${sep||' '}${wUnit(r.e)} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
 function fitTxt(c,t,max){ if(c.measureText(t).width<=max) return t; while(t.length>1&&c.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
 function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); }
 
@@ -2983,7 +3188,7 @@ function maxSectHTML(){
   const rowHTML=list=>list.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
         <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
         <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
-        <span>${b.w?`<div class="w num">${dispW(b.w)}<em>${u()}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
+        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
       </button>`).join('');
   return `
   <div class="sect">
