@@ -1,0 +1,49 @@
+# 用 GitHub 的雲端電腦把鐵日誌打包成 Android App。
+#
+# 什麼時候會跑：
+#   - 每次推到 main，或 PR 有改到 App 檔案時
+#   - 在 GitHub 的 Actions 分頁按「Run workflow」手動跑
+#
+# 跑完到該次執行的頁面最下方「Artifacts」下載：
+#   iron-log-debug-apk   測試版 APK，可以直接裝在 Android 手機上試用
+name: Android App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: 安裝套件
+        run: npm ci
+
+      - name: 把網頁檔案放進 App
+        run: npm run android:sync
+
+      - name: 打包測試版 APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iron-log-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

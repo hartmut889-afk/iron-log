@@ -1,0 +1,8 @@
+{
+  "appId": "tw.ironlog.app",
+  "appName": "鐵日誌",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#141412"
+  }
+}
