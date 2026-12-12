@@ -5,3 +5,12 @@ node_modules/
 .DS_Store
 *.log
 dist/
+
+# Capacitor（Android／iOS App）
+www/
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+*.keystore
+*.jks
