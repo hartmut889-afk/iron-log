@@ -1826,6 +1826,23 @@ const toU=kg=>kg==null?null:(u()==='kg'?kg:kg*KGLB);
 const toKg=v=>v==null?null:(u()==='kg'?v:v/KGLB);
 function fmt(n,dp){ if(n==null||!isFinite(n)) return '–'; const r=Math.round(n*(dp?10:1))/(dp?10:1); return String(r).replace(/\.0$/,''); }
 const dispW=kg=>fmt(toU(kg),true);
+/* 彈力帶動作：重量欄記的是彈力帶上標的「磅數」，不受公斤/磅設定影響、不換算。
+   彈力帶越拉越緊，磅數只是大概，所以不算估算 1RM、不算進訓練總量。 */
+const isBandEx=e=>!!e&&e.eq==='band';
+const wUnit=e=>isBandEx(e)?'磅':u();
+const toUe=(e,v)=>v==null?null:(isBandEx(e)?v:toU(v));
+const toKge=(e,v)=>v==null?null:(isBandEx(e)?v:toKg(v));
+const dispWe=(e,v)=>isBandEx(e)?fmt(v,true):dispW(v);
+const volOf=entries=>{ let v=0; entries.forEach(en=>{ if(isBandEx(BYID[en.ex])) return;
+  en.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) v+=w*r; }}); }); return v; };
+/* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數 */
+const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:['最大重量','估算 1RM'];
+const prV=(e,b)=>isBandEx(e)
+  ? [`${dispWe(e,b.w)}<em>磅</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
+  : [`${dispW(b.w)}<em>${u()}</em>`, `${dispW(b.e1)}<em>${u()}</em>`];
+const prCells=(e,b)=>{ const k=prK(e), v=prV(e,b);
+  return `<div class="prcell hi"><div class="k">${k[0]}</div><div class="v num">${v[0]}</div></div>
+      <div class="prcell"><div class="k">${k[1]}</div><div class="v num">${v[1]}</div></div>`; };
 
 /* 由所有紀錄推導最佳成績 */
 /* Epley 在高次數會嚴重高估：力竭組做到 65kg×18 會算出 1RM 104kg，
@@ -1834,7 +1851,8 @@ const E1_MAX_REPS = 12;
 const epley = (kg,rp) => kg*(1+rp/30);
 
 function bestOf(exId, before){
-  let w=0,e1=0,wd=null,ed=null,lastDate=null,lastSets=null;
+  let w=0,e1=0,wd=null,ed=null,lastDate=null,lastSets=null,rmax=0;
+  const band=isBandEx(BYID[exId]);
   for(const k of Object.keys(S.days)){
     for(const en of S.days[k].entries){
       if(en.ex!==exId) continue;
@@ -1845,7 +1863,8 @@ function bestOf(exId, before){
         if(!kg||!rp) continue;
         any=true;
         if(kg>w){w=kg;wd=k;}
-        if(rp<=E1_MAX_REPS){
+        if(rp>rmax) rmax=rp;
+        if(!band&&rp<=E1_MAX_REPS){
           const e=epley(kg,rp);
           if(e>e1){e1=e;ed=k;}
         }
@@ -1859,10 +1878,10 @@ function bestOf(exId, before){
   const mm=S.manualMax[exId];
   if(mm&&mm.w>0){
     if(mm.w>w){ w=mm.w; wd=null; }
-    const me=epley(mm.w, Math.min(mm.r||1, E1_MAX_REPS));
-    if(me>e1){ e1=me; ed=null; }
+    if(!band){ const me=epley(mm.w, Math.min(mm.r||1, E1_MAX_REPS));
+    if(me>e1){ e1=me; ed=null; } }
   }
-  return {w:w||null,e1:e1||null,wd,ed,lastDate,lastSets};
+  return {w:w||null,e1:e1||null,wd,ed,lastDate,lastSets,rmax:rmax||null};
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1941,8 +1960,8 @@ function schemeLine(en){
   const rTxt=same(rs)?`${rs[0]}`:(rs.length?`${Math.min(...rs)}–${Math.max(...rs)}`:'–');
   const tail=work.some(s=>s.amrap)?'<span style="color:var(--accent)">＋力竭</span>':'';
   if(!ws.length) return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} ${tail} · <span style="color:var(--text3)">未設重量</span>`;
-  const wTxt=same(ws)?dispW(ws[0]):`${dispW(Math.min(...ws))}–${dispW(Math.max(...ws))}`;
-  return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} @ <b>${wTxt}</b> ${u()} ${tail}`;
+  const wTxt=same(ws)?dispWe(e,ws[0]):`${dispWe(e,Math.min(...ws))}–${dispWe(e,Math.max(...ws))}`;
+  return `<b>${work.length}</b> 組 × <b>${rTxt}</b> ${ru} @ <b>${wTxt}</b> ${wUnit(e)} ${tail}`;
 }
 
 function renderDay(){
@@ -1951,9 +1970,8 @@ function renderDay(){
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
   const setsAll=dd.entries.reduce((a,e)=>a+e.sets.length,0);
   const setsDone=dd.entries.reduce((a,e)=>a+e.sets.filter(s=>s.ok).length,0);
-  let vol=0;
-  // 熱身組不計入訓練總量，否則 40kg×8 的暖身會把數字灌水
-  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
+  // 熱身組不計入訓練總量，否則 40kg×8 的暖身會把數字灌水；彈力帶的磅數也不算
+  const vol=volOf(dd.entries);
 
   let h=goalBarHTML()+`<div class="dayhead">
     <div class="dayttl serif"><span class="wk">${rel||'星期'+WD[d.getDay()]}${rel?' · 星期'+WD[d.getDay()]:''}</span>${d.getMonth()+1} 月 ${d.getDate()} 日</div>
@@ -2059,15 +2077,14 @@ function openDetail(eid){
   const b=bestOf(e.id, sel);
   const ru=e.unitReps||'下';
   const lastTxt=b.lastDate
-    ? `${parseISO(b.lastDate).getMonth()+1}/${parseISO(b.lastDate).getDate()}　${b.lastSets.map(s=>`${dispW(s.aw!=null?s.aw:s.w)}×${s.ar!=null?s.ar:s.r}`).join('、')}`
+    ? `${parseISO(b.lastDate).getMonth()+1}/${parseISO(b.lastDate).getDate()}　${b.lastSets.map(s=>`${dispWe(e,s.aw!=null?s.aw:s.w)}×${s.ar!=null?s.ar:s.r}`).join('、')}`
     : '尚無完成紀錄';
 
   const html=`
   <div class="dtop">
     <div class="dfig" data-intro="${e.id}" role="button" tabindex="0">${artLayer(e)}<span class="hint">看動作說明</span></div>
     <div class="prgrid">
-      <div class="prcell hi"><div class="k">最大重量</div><div class="v num">${dispW(b.w)}<em>${u()}</em></div></div>
-      <div class="prcell"><div class="k">估算 1RM</div><div class="v num">${dispW(b.e1)}<em>${u()}</em></div></div>
+      ${prCells(e,b)}
       <div class="lastlog"><span style="color:var(--text3)">上次</span><b class="num">${lastTxt}</b></div>
     </div>
   </div>
@@ -2112,8 +2129,7 @@ function openDetail(eid){
 function refreshTop(en,e,eid){
   const b=bestOf(e.id, sel);
   const vs=$('sheetBody').querySelectorAll('.prcell .v');
-  if(vs[0]) vs[0].innerHTML=`${dispW(b.w)}<em>${u()}</em>`;
-  if(vs[1]) vs[1].innerHTML=`${dispW(b.e1)}<em>${u()}</em>`;
+  const pv=prV(e,b); if(vs[0]) vs[0].innerHTML=pv[0]; if(vs[1]) vs[1].innerHTML=pv[1];
   drawMix(en,e,b,eid);
 }
 function drawSets(en,e,ru,eid){
@@ -2126,7 +2142,7 @@ function drawSets(en,e,ru,eid){
     const rPlace=s.amrap?'力竭':'–';
     return `<div class="setrow ${s.ok?'on':''} ${s.warm?'warm':''} ${s.amrap?'amrap':''}" data-i="${i}">
       <span class="setno num">${no}</span>
-      <span class="fld"><input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${w!=null?fmt(toU(w),true):''}" placeholder="–" aria-label="第${no}組重量"><u>${u()}</u></span>
+      <span class="fld"><input type="number" inputmode="decimal" step="${isBandEx(e)?1:0.5}" min="0" data-f="w" value="${w!=null?fmt(toUe(e,w),true):''}" placeholder="–" aria-label="第${no}組${isBandEx(e)?'彈力帶磅數':'重量'}"><u>${wUnit(e)}</u></span>
       <span class="setx">×</span>
       <span class="fld"><input type="number" inputmode="numeric" step="1" min="0" data-f="r" value="${r!=null?r:''}" placeholder="${rPlace}" aria-label="第${no}組次數"><u>${ru}</u></span>
       <button class="chk" data-a="ok" aria-label="標記完成"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
@@ -2139,7 +2155,7 @@ function drawSets(en,e,ru,eid){
     row.querySelectorAll('input').forEach(inp=>{
       inp.onchange=()=>{
         const v=inp.value===''?null:parseFloat(inp.value);
-        if(inp.dataset.f==='w'){ const kg=v==null?null:toKg(v); if(s.ok) s.aw=kg; else { s.w=kg; s.aw=null; } }
+        if(inp.dataset.f==='w'){ const kg=toKge(e,v); if(s.ok) s.aw=kg; else { s.w=kg; s.aw=null; } }
         else { if(s.ok) s.ar=v; else { s.r=v; s.ar=null; } }
         save(); refreshTop(en,e,eid); renderAll();
       };
@@ -2206,6 +2222,12 @@ function applySets(en,e,eid,make,msg){
 
 function drawMix(en,e,b,eid){
   const box=$('mix'), note=$('mixnote'); if(!box) return;
+  if(isBandEx(e)){
+    box.innerHTML=`<div class="mixr" style="display:block"><span class="g">彈力帶不算配重</span><br>
+      <span class="s">重量欄填彈力帶上標的磅數（範圍就填最大值，例如 15–35 磅填 35）。想進步就先加次數，輕鬆做到 15 下以上再換更強的帶子。</span></div>`;
+    note.textContent='';
+    return;
+  }
   if(!b.e1){
     box.innerHTML=`<div class="mixr" style="display:block"><span class="g">還沒有配重建議</span><br>
       <span class="s">填入重量並打勾任一組，或到動作說明頁設定最大重量，這裡就會算出配重</span></div>`;
@@ -2425,11 +2447,10 @@ function openIntro(exId,backTo){
   <div class="sect">
     <div class="secth"><span class="lbl">我的紀錄</span><span class="rule"></span></div>
     <div class="prgrid" style="grid-template-columns:1fr 1fr">
-      <div class="prcell hi"><div class="k">最大重量</div><div class="v num">${dispW(b.w)}<em>${u()}</em></div></div>
-      <div class="prcell"><div class="k">估算 1RM</div><div class="v num">${dispW(b.e1)}<em>${u()}</em></div></div>
+      ${prCells(e,b)}
       <div class="lastlog"><span style="color:var(--text3)">${b.wd?`達成於 ${b.wd}`:(b.w?'手動設定':'還沒有紀錄，練完打勾就會出現')}</span></div>
     </div>
-    <button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>
+    ${isBandEx(e)?'':`<button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>`}
     <div id="maxBox"></div>
   </div>`;
 
@@ -2441,7 +2462,7 @@ function openIntro(exId,backTo){
     $('closeIntro').onclick=closeSheet;
     if(backTo){ $('backDetail').onclick=()=>openDetail(backTo); }
     else { $('addFromIntro').onclick=()=>{ addToDay([exId]); closeSheet(); }; }
-    $('setMax').onclick=()=>drawMaxForm(exId,e,backTo);
+    if($('setMax')) $('setMax').onclick=()=>drawMaxForm(exId,e,backTo);
   });
 }
 
@@ -2564,7 +2585,7 @@ function addToDay(ids){
   ids.forEach(id=>{
     const en=mkEntry(id); if(!en) return;
     const b=bestOf(id);
-    if(b.w) en.sets.forEach(s=>s.w=Math.round((b.w*0.8)/2.5)*2.5||b.w);
+    if(b.w) en.sets.forEach(s=>s.w=isBandEx(BYID[id])?b.w:(Math.round((b.w*0.8)/2.5)*2.5||b.w));
     dd.entries.push(en);
   });
   save(); renderAll(); toast(`已加入 ${ids.length} 個動作`);
@@ -2775,7 +2796,7 @@ async function shareData(k){
   const dd=dayOf(k), d=parseISO(k), rows=shareRows(k);
   const parts=[...new Set(dd.entries.map(e=>BYID[e.ex]&&BYID[e.ex].part).filter(Boolean))];
   let setsDone=0, vol=0;
-  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm){ setsDone++; const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) vol+=w*r; }}));
+  dd.entries.forEach(e=>e.sets.forEach(s=>{ if(s.ok&&!s.warm) setsDone++; })); vol=volOf(dd.entries);
   const isNow=iso(weekStart(k))===iso(weekStart(iso(new Date())));
   const nth=Object.keys(S.days).filter(x=>x<=k&&trainedDay(x)).length;   // 第幾次訓練
   const hero=rows.find(r=>r.pr&&r.e.art)||rows.find(r=>r.e.art)||null;
@@ -2790,7 +2811,7 @@ const FONT={
   mono:'ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace'
 };
 function topSetTxt(r,sep){ const ru=r.e.unitReps||'下';
-  return r.top.kg?`${dispW(r.top.kg)}${sep||' '}${u()} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
+  return r.top.kg?`${dispWe(r.e,r.top.kg)}${sep||' '}${wUnit(r.e)} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
 function fitTxt(c,t,max){ if(c.measureText(t).width<=max) return t; while(t.length>1&&c.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
 function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); }
 
@@ -3167,7 +3188,7 @@ function maxSectHTML(){
   const rowHTML=list=>list.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
         <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
         <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
-        <span>${b.w?`<div class="w num">${dispW(b.w)}<em>${u()}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
+        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
       </button>`).join('');
   return `
   <div class="sect">
