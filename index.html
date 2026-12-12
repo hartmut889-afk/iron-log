@@ -2086,7 +2086,7 @@ function toast(msg, action){
     t.textContent=msg;
   }
   t.classList.add('on');
-  toastT=setTimeout(()=>t.classList.remove('on'), action?5200:1900);
+  toastT=setTimeout(()=>t.classList.remove('on'), action?(action.ms||5200):1900);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -2397,10 +2397,11 @@ const Rest=(()=>{
   // 打勾完成一組之後：自動模式就開始倒數；整天的組數都做完了就不用休息
   function afterSet(en,e){
     unlockAudio();
-    if(mode()!=='auto') return;
     const dd=dayOf(sel);
     const allDone=dd.entries.every(x=>x.sets.every(s=>s.ok));
-    if(allDone){ stop(); toast('今天的組數全部完成，辛苦了！最下面可以做收操'); return; }
+    // 全部做完：不休息倒數，改問要不要收操（只是一行提示加按鈕，不會整個畫面跳出來）
+    if(allDone){ stop(); Cool.offer(sel); return; }
+    if(mode()!=='auto') return;
     start(en.rest||90, e.n);
   }
 
@@ -2564,7 +2565,12 @@ const Cool=(()=>{
     const dd=ensureDay(k); dd.coolSkip=1; save(); renderDay();
     toast('好，今天先不收操',{label:'復原',run:()=>{ delete ensureDay(k).coolSkip; save(); renderDay(); }});
   }
-  return {card, start, skip, pick};
+  function offer(k){
+    const dd=dayOf(k);
+    if(k!==iso(new Date())||dd.cool||dd.coolSkip){ toast('今天的組數全部完成，辛苦了！'); return; }
+    toast(`全部完成！收操 ${mins(pick(dd).ids)} 分鐘？`,{label:'開始收操',ms:10000,run:()=>start(k)});
+  }
+  return {card, start, skip, pick, offer};
 })();
 const coolCardHTML=dd=>Cool.card(dd);
 
