@@ -213,6 +213,29 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .btn[disabled]{opacity:.4;pointer-events:none}
 
 .dayfoot{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+
+/* ── 收操卡片（今天頁最下面）與收操播放畫面 ───────────── */
+.coolcard{margin:16px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.coolcard .ct{font-size:14px;color:var(--text);line-height:1.5}
+.coolcard .ct b{color:var(--accent)}
+.coolcard .cs{font-size:12px;color:var(--text3);margin-top:2px}
+.coolcard .cthumbs{display:flex;gap:6px;margin:10px 0}
+.coolcard .cthumbs span{flex:1;max-width:64px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#12170F}
+.coolcard .cthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.coolcard .crow{display:flex;gap:8px;align-items:center}
+.coolcard.done{display:flex;align-items:center;gap:8px;border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:var(--okDim);font-size:13.5px;color:var(--text2)}
+.coolcard.done b{color:var(--ok)}
+.cdwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cdstep{font-size:12px;color:var(--text3);letter-spacing:.04em}
+.cdart{width:100%;max-width:300px;aspect-ratio:3/4;max-height:46dvh;border-radius:16px;overflow:hidden;background:#12170F;border:1px solid var(--line)}
+.cdart img{width:100%;height:100%;object-fit:contain;display:block}
+.cdname{font-size:18px;font-weight:700;color:var(--text);text-align:center}
+.cdcue{font-size:13.5px;color:var(--text2);line-height:1.6;text-align:center;max-width:340px}
+.cdside{font-size:13px;font-weight:700;color:var(--accent);min-height:1.2em}
+.cdtime{font-size:44px;font-weight:700;color:var(--text);line-height:1}
+.cdtime.prep{color:var(--text3)}
+.cdbar{width:100%;max-width:300px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.cdbar i{display:block;height:100%;background:var(--accent);width:0}
 .shareprev.tall{max-width:270px}
 .bgpick{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 4px;-webkit-overflow-scrolling:touch}
 .bgpick>:first-child{margin-left:auto}.bgpick>:last-child{margin-right:auto}
@@ -2002,6 +2025,7 @@ function renderDay(){
       <button class="btn gho" id="saveTpl">存成範本</button>
       <button class="btn gho" id="clearDay">清空本日</button>
     </div>`;
+    if(k===today) h+=coolCardHTML(dd);   // 補記過去的課表不需要收操，只在今天出現
   } else {
     h+=`<div class="empty">
       <h3>這天還沒有課表</h3>
@@ -2025,6 +2049,7 @@ function renderDay(){
   const on=(id,fn)=>{const el=$(id); if(el) el.onclick=fn;};
   on('emptyTpl',openTemplates); on('emptyLib',openLibrary);
   on('saveTpl',saveAsTemplate); on('clearDay',clearDay); on('shareDay',()=>openShare(sel));
+  on('coolGo',()=>Cool.start(sel)); on('coolNo',()=>Cool.skip(sel));
 }
 function renderAll(){ renderWeek(); renderDay(); }
 
@@ -2061,7 +2086,7 @@ function toast(msg, action){
     t.textContent=msg;
   }
   t.classList.add('on');
-  toastT=setTimeout(()=>t.classList.remove('on'), action?5200:1900);
+  toastT=setTimeout(()=>t.classList.remove('on'), action?(action.ms||5200):1900);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -2372,10 +2397,11 @@ const Rest=(()=>{
   // 打勾完成一組之後：自動模式就開始倒數；整天的組數都做完了就不用休息
   function afterSet(en,e){
     unlockAudio();
-    if(mode()!=='auto') return;
     const dd=dayOf(sel);
     const allDone=dd.entries.every(x=>x.sets.every(s=>s.ok));
-    if(allDone){ stop(); toast('今天的組數全部完成，辛苦了！'); return; }
+    // 全部做完：不休息倒數，改問要不要收操（只是一行提示加按鈕，不會整個畫面跳出來）
+    if(allDone){ stop(); Cool.offer(sel); return; }
+    if(mode()!=='auto') return;
     start(en.rest||90, e.n);
   }
 
@@ -2383,13 +2409,170 @@ const Rest=(()=>{
   try{ const o=JSON.parse(localStorage.getItem(RK)||'null'); if(o&&o.end&&o.total) st=o; }catch(_){}
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&st) run(); });
 
-  return {start, stop, adjust, afterSet, mode, fmt, test(){ unlockAudio(); play('end'); }, resume(){
+  return {start, stop, adjust, afterSet, mode, fmt, beep:play, unlock:unlockAudio, test(){ unlockAudio(); play('end'); }, resume(){
     $('rbMinus').onclick=()=>adjust(-15);
     $('rbPlus').onclick=()=>adjust(30);
     $('rbSkip').onclick=()=>{ clearTimeout(doneT); stop(); };
     if(st) run();
   }};
 })();
+
+/* ═══════════════════════════════════════════════════════
+   收操伸展
+   不用自己加：當天組數全部打勾時跳一行提示＋「開始收操」；今天頁面最下面也有一張小卡片（打勾≥1組就出現）。只限今天：補記別天的紀錄不需要收操，
+   依今天練的部位自動配 3～4 個伸展，按一下就逐個倒數，每個都可以略過。
+   伸展是停住不動的動作，所以只用一張靜態圖（img/stretch/<id>.webp），跟棒式一樣不做動圖。
+   side:true 的動作要左右各做一次，秒數是兩邊合計，做到一半會嗶一聲提示換邊。
+   ═══════════════════════════════════════════════════════ */
+const STRETCH={
+  stchest:   {n:'背後交握擴胸',     sec:30, cue:'雙手在背後交握，手臂打直慢慢往後上抬，胸口打開、肩膀往後放。'},
+  stchild:   {n:'嬰兒式',           sec:40, cue:'跪坐、屁股坐回腳跟，上身趴下、雙手往前伸遠，感覺背的兩側被拉長。'},
+  stupback:  {n:'抱球上背伸展',     sec:30, cue:'雙手往前交握，上背拱起像抱一顆大球，把兩片肩胛骨往外推開。'},
+  stquad:    {n:'站姿大腿前側伸展', sec:60, side:true, cue:'單腳站，手抓同側腳踝把腳跟拉向屁股，兩膝靠攏。站不穩可以扶牆。'},
+  stham:     {n:'坐姿體前彎',       sec:40, cue:'坐地、雙腳併攏伸直，從髖部往前折，手往腳尖方向伸，碰不到沒關係。'},
+  stglute:   {n:'仰躺 4 字臀部伸展', sec:60, side:true, cue:'躺下，一腳腳踝跨到另一腳膝蓋上成「4」字，抱住下面那條大腿往胸口拉。'},
+  stcalf:    {n:'弓步小腿伸展',     sec:60, side:true, cue:'前後大弓步，後腳打直、腳跟踩實地面，身體微微往前傾。'},
+  stshoulder:{n:'手臂橫拉肩伸展',   sec:60, side:true, cue:'一手打直橫過胸前，另一手勾住手肘往身體拉，肩膀放鬆不要聳。'},
+  sttri:     {n:'頭後三頭伸展',     sec:60, side:true, cue:'一手舉高、彎肘把手掌放到背後，另一手輕壓手肘，手肘指向天花板。'},
+  stbicep:   {n:'手臂後伸二頭伸展', sec:30, cue:'雙手往身後伸直、掌心朝後，慢慢往上抬，胸口打開。'},
+  stcobra:   {n:'眼鏡蛇式',         sec:30, cue:'趴下，雙手撐在肩膀下方把上身推起，骨盆貼地，感覺肚子被拉長。'},
+  stside:    {n:'站姿側彎',         sec:60, side:true, cue:'雙腳與髖同寬，一手舉高往另一側彎，感覺腰側被拉長，身體不要往前倒。'},
+};
+const COOL_PREP=5;   // 每個伸展開始前有 5 秒「準備」，讓人有時間擺好姿勢
+
+const Cool=(()=>{
+  // 每個部位的伸展，排越前面越優先
+  const BY_PART={
+    chest:['stchest','stshoulder'], back:['stchild','stupback'], legs:['stquad','stham','stglute','stcalf'],
+    shoulders:['stshoulder','stchest'], core:['stcobra','stside'],
+  };
+  // 今天練了什麼：依「打勾完成的組數」排部位；臂再細分三頭／二頭（看動作的主要肌群）
+  function today(dd){
+    const w={}, arm={tri:0,bic:0};
+    dd.entries.forEach(en=>{
+      const e=BYID[en.ex]; if(!e) return;
+      const n=en.sets.filter(s=>s.ok).length; if(!n) return;
+      w[e.part]=(w[e.part]||0)+n;
+      (e.pri||[]).forEach(m=>{ if(m in arm) arm[m]+=n; });
+    });
+    const parts=Object.keys(w).sort((a,b)=>w[b]-w[a]);
+    return {parts, arm};
+  }
+  function armList(arm){
+    if(arm.tri&&arm.bic) return arm.tri>=arm.bic?['sttri','stbicep']:['stbicep','sttri'];
+    return arm.bic?['stbicep','sttri']:['sttri','stbicep'];
+  }
+  function label(p,arm){
+    if(p!=='arms') return PARTS[p].n;
+    if(arm.tri&&arm.bic) return '手臂';
+    return arm.bic?'二頭':'三頭';
+  }
+  // 輪流從每個部位挑：第一輪每個部位各挑最優先的一個，不夠再挑第二個……湊到 4 個
+  function pick(dd){
+    const {parts,arm}=today(dd);
+    const lists=parts.map(p=>p==='arms'?armList(arm):BY_PART[p]);
+    const out=[];
+    for(let r=0;r<4&&out.length<4;r++) lists.forEach(l=>{ if(out.length<4&&l[r]&&!out.includes(l[r])) out.push(l[r]); });
+    ['stchild','stcobra'].forEach(id=>{ if(out.length<3&&!out.includes(id)) out.push(id); });   // 只練一兩個動作時補到 3 個
+    return {ids:out, names:parts.map(p=>label(p,arm))};
+  }
+  const mins=ids=>Math.max(1,Math.round(ids.reduce((a,id)=>a+STRETCH[id].sec+COOL_PREP,0)/60));
+  const img=id=>`img/stretch/${id}.webp?v=${ART_V}`;
+
+  function card(dd){
+    if(dd.coolSkip) return '';
+    if(dd.cool) return `<div class="coolcard done"><b>✓</b>今天的收操做完了，肌肉會謝謝你。</div>`;
+    if(!dd.entries.some(en=>en.sets.some(s=>s.ok))) return '';
+    const {ids,names}=pick(dd); if(!ids.length) return '';
+    const nm=names.slice(0,3), what=nm.length>1?nm.slice(0,-1).join('、')+'和'+nm[nm.length-1]:nm[0];
+    return `<div class="coolcard">
+      <div class="ct">今天練了<b>${what}</b>，要做 ${mins(ids)} 分鐘收操嗎？</div>
+      <div class="cs">${ids.map(id=>STRETCH[id].n).join('、')}</div>
+      <div class="cthumbs">${ids.map(id=>`<span><img src="${img(id)}" alt="${STRETCH[id].n}" loading="lazy" onerror="this.remove()"></span>`).join('')}</div>
+      <div class="crow"><button class="btn pri" id="coolGo">開始收操</button><button class="btn gho" id="coolNo">今天不用</button></div>
+    </div>`;
+  }
+
+  // 播放：用「結束時間點」計算剩餘秒數，切去別的 App 再回來也準
+  let run=null, tick=null;   // run: {k, ids, i, phase:'prep'|'hold', end, total, paused, left, half, lastTick}
+  function start(k){
+    Rest.unlock(); Rest.stop();
+    const {ids}=pick(dayOf(k));
+    run={k, ids, i:0}; begin('prep');
+    openSheet('收操伸展', `<div class="cdwrap" id="cdRoot"></div>`,
+      `<button class="btn gho" id="cdQuit">結束</button><button class="btn" id="cdPause">暫停</button><button class="btn pri" id="cdNext">略過這個</button>`,
+      ()=>{ $('cdQuit').onclick=()=>{ stop(); closeSheet(); }; $('cdPause').onclick=pause; $('cdNext').onclick=next; });
+    draw(); clearInterval(tick); tick=setInterval(paint,250);
+  }
+  function begin(phase){
+    const st=STRETCH[run.ids[run.i]];
+    run.phase=phase; run.total=phase==='prep'?COOL_PREP:st.sec;
+    run.end=Date.now()+run.total*1000; run.paused=false; run.half=false; run.lastTick=null;
+  }
+  function draw(){
+    const root=$('cdRoot'); if(!root||!run) return;
+    const id=run.ids[run.i], st=STRETCH[id];
+    root.innerHTML=`<div class="cdstep">第 ${run.i+1} / ${run.ids.length} 個</div>
+      <div class="cdart"><img src="${img(id)}" alt="${st.n}" onerror="this.remove()"></div>
+      <div class="cdname">${st.n}</div>
+      <div class="cdcue">${st.cue}</div>
+      <div class="cdside" id="cdSide"></div>
+      <div class="cdtime num" id="cdTime"></div>
+      <div class="cdbar"><i id="cdBar"></i></div>`;
+    paint();
+  }
+  function paint(){
+    if(!run) return;
+    if(!$('cdRoot')){ stop(); return; }          // 畫面被關掉（點背景、按 X）就停
+    const st=STRETCH[run.ids[run.i]];
+    const left=run.paused?run.left:(run.end-Date.now())/1000;
+    const s=Math.max(0,Math.ceil(left)), el=run.total-left;
+    $('cdTime').textContent=run.phase==='prep'?`準備 ${s}`:Rest.fmt(left);
+    $('cdTime').classList.toggle('prep',run.phase==='prep');
+    $('cdBar').style.width=(run.phase==='prep'?0:Math.min(100,100*el/run.total))+'%';
+    $('cdSide').textContent=run.phase==='prep'?'擺好姿勢，準備開始':(st.side?(el<run.total/2?'先做一邊':'換另一邊'):'保持呼吸，慢慢放鬆');
+    if(run.paused) return;
+    if(run.phase==='hold'&&st.side&&!run.half&&el>=run.total/2){ run.half=true; Rest.beep('tick'); try{navigator.vibrate&&navigator.vibrate(150);}catch(_){} }
+    if(s>=1&&s<=3&&run.lastTick!==s&&left>s-0.6){ run.lastTick=s; Rest.beep('tick'); }
+    if(left<=0){
+      if(run.phase==='prep'){ begin('hold'); paint(); }
+      else { Rest.beep('end'); next(); }
+    }
+  }
+  function pause(){
+    if(!run) return;
+    Rest.unlock();
+    if(run.paused){ run.end=Date.now()+run.left*1000; run.paused=false; $('cdPause').textContent='暫停'; }
+    else { run.left=(run.end-Date.now())/1000; run.paused=true; $('cdPause').textContent='繼續'; }
+    paint();
+  }
+  function next(){
+    if(!run) return;
+    Rest.unlock();
+    if(run.i+1>=run.ids.length){ finish(); return; }
+    run.i++; begin('prep'); $('cdPause').textContent='暫停'; draw();
+  }
+  function finish(){
+    const k=run.k; stop();
+    const dd=ensureDay(k); dd.cool=1; save();
+    $('sheetBody').innerHTML=`<div class="cdwrap" style="padding:30px 0"><div class="cdtime">🎉</div><div class="cdname">收操完成</div><div class="cdcue">今天的訓練到這裡結束，記得喝水、好好休息。</div></div>`;
+    $('sheetFoot').innerHTML=`<button class="btn pri" id="cdOk">好</button>`;
+    $('cdOk').onclick=closeSheet;
+    renderDay();
+  }
+  function stop(){ clearInterval(tick); tick=null; run=null; }
+  function skip(k){
+    const dd=ensureDay(k); dd.coolSkip=1; save(); renderDay();
+    toast('好，今天先不收操',{label:'復原',run:()=>{ delete ensureDay(k).coolSkip; save(); renderDay(); }});
+  }
+  function offer(k){
+    const dd=dayOf(k);
+    if(k!==iso(new Date())||dd.cool||dd.coolSkip){ toast('今天的組數全部完成，辛苦了！'); return; }
+    toast(`全部完成！收操 ${mins(pick(dd).ids)} 分鐘？`,{label:'開始收操',ms:10000,run:()=>start(k)});
+  }
+  return {card, start, skip, pick, offer};
+})();
+const coolCardHTML=dd=>Cool.card(dd);
 
 /* ═══════════════════════════════════════════════════════
    7. 動作說明
