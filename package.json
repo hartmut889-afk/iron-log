@@ -2,7 +2,7 @@
   "name": "iron-log",
   "private": true,
   "version": "1.0.0",
-  "description": "鐵日誌 Iron Log：健身課表與重訓紀錄",
+  "description": "鐵日誌：健身課表與重訓紀錄",
   "scripts": {
     "build": "node scripts/build-www.mjs",
     "android:sync": "npm run build && npx cap sync android"
