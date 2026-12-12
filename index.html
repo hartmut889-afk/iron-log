@@ -1826,10 +1826,10 @@ const toU=kg=>kg==null?null:(u()==='kg'?kg:kg*KGLB);
 const toKg=v=>v==null?null:(u()==='kg'?v:v/KGLB);
 function fmt(n,dp){ if(n==null||!isFinite(n)) return '–'; const r=Math.round(n*(dp?10:1))/(dp?10:1); return String(r).replace(/\.0$/,''); }
 const dispW=kg=>fmt(toU(kg),true);
-/* 彈力帶動作：重量欄記的是彈力帶上標的「磅數」，不受公斤/磅設定影響、不換算。
+/* 彈力帶動作：重量欄記的是彈力帶上標的磅數（顯示 lb），不受公斤/磅設定影響、不換算。
    彈力帶越拉越緊，磅數只是大概，所以不算估算 1RM、不算進訓練總量。 */
 const isBandEx=e=>!!e&&e.eq==='band';
-const wUnit=e=>isBandEx(e)?'磅':u();
+const wUnit=e=>isBandEx(e)?'lb':u();
 const toUe=(e,v)=>v==null?null:(isBandEx(e)?v:toU(v));
 const toKge=(e,v)=>v==null?null:(isBandEx(e)?v:toKg(v));
 const dispWe=(e,v)=>isBandEx(e)?fmt(v,true):dispW(v);
@@ -1838,7 +1838,7 @@ const volOf=entries=>{ let v=0; entries.forEach(en=>{ if(isBandEx(BYID[en.ex])) 
 /* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數 */
 const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:['最大重量','估算 1RM'];
 const prV=(e,b)=>isBandEx(e)
-  ? [`${dispWe(e,b.w)}<em>磅</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
+  ? [`${dispWe(e,b.w)}<em>lb</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
   : [`${dispW(b.w)}<em>${u()}</em>`, `${dispW(b.e1)}<em>${u()}</em>`];
 const prCells=(e,b)=>{ const k=prK(e), v=prV(e,b);
   return `<div class="prcell hi"><div class="k">${k[0]}</div><div class="v num">${v[0]}</div></div>
@@ -2224,7 +2224,7 @@ function drawMix(en,e,b,eid){
   const box=$('mix'), note=$('mixnote'); if(!box) return;
   if(isBandEx(e)){
     box.innerHTML=`<div class="mixr" style="display:block"><span class="g">彈力帶不算配重</span><br>
-      <span class="s">重量欄填彈力帶上標的磅數（範圍就填最大值，例如 15–35 磅填 35）。想進步就先加次數，輕鬆做到 15 下以上再換更強的帶子。</span></div>`;
+      <span class="s">重量欄填彈力帶上標的磅數（範圍就填最大值，例如 15–35 lb 填 35）。想進步就先加次數，輕鬆做到 15 下以上再換更強的帶子。</span></div>`;
     note.textContent='';
     return;
   }
