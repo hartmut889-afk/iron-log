@@ -5,7 +5,12 @@
 #   - 在 GitHub 的 Actions 分頁按「Run workflow」手動跑
 #
 # 跑完到該次執行的頁面最下方「Artifacts」下載：
-#   iron-log-debug-apk   測試版 APK，可以直接裝在 Android 手機上試用
+#   iron-log-debug-apk     測試版 APK，可以直接裝在 Android 手機上試用
+#   iron-log-release-aab   正式版 AAB，上傳到 Google Play 用（要先在 Secrets 放好上傳金鑰才會產生）
+#
+# 正式版需要的兩個 Secrets（Settings → Secrets and variables → Actions）：
+#   ANDROID_KEYSTORE_BASE64    上傳金鑰檔案（轉成一長串文字）
+#   ANDROID_KEYSTORE_PASSWORD  上傳金鑰的密碼
 name: Android App
 
 on:
@@ -18,6 +23,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,3 +55,26 @@ jobs:
           name: iron-log-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
+
+      - name: 拿出上傳金鑰（只放在這次的雲端電腦，跑完就消失）
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: 打包正式版 AAB
+        if: env.HAS_KEY == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+        run: ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: iron-log-release-aab-v${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
