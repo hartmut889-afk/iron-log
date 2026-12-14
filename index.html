@@ -3736,6 +3736,21 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='t'||e.key==='T'){ sel=iso(new Date()); weekAnchor=sel; renderAll(); }
 });
 
+/* Android 返回鍵（只在 App 裡有作用，網頁版不受影響）
+   順序：收起＋號選單 → 視窗裡有「返回」就回上一層 → 關掉視窗 → 都沒開才把 App 收到背景 */
+const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+if(CapApp&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android'){
+  CapApp.addListener('backButton',()=>{
+    if(fw.classList.contains('open')){ fw.classList.remove('open'); return; }
+    if($('sheet').classList.contains('on')){
+      const back=$('sheetFoot').querySelector('#setBack,#backDetail,#cxBack,#calBack,#fbBack');
+      if(back) back.click(); else closeSheet();
+      return;
+    }
+    CapApp.minimizeApp();
+  });
+}
+
 $('warnAct').onclick=()=>{
   menuPage='set'; openSettings();
   setTimeout(()=>{ const s=$('dataSect'); if(s) s.scrollIntoView({block:'start',behavior:'smooth'}); },60);
