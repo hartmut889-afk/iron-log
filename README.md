@@ -102,3 +102,13 @@ node scripts/store-assets.mjs
 
 會在 `store/` 產生 App Store 圖示（1024×1024）、Google Play 圖示（512×512）、iPhone 6.9 吋截圖（1290×2796）與 Google Play 手機截圖（1080×1920），各 6 張。
 截圖用示範資料拍，App 畫面有改時重跑一次即可。圖示的原始檔是 `icons/store-icon.svg`。
+
+## Android App 打包（Google Play）
+
+GitHub 的 Actions 分頁會自動打包，跑完到該次執行頁面最下方「Artifacts」下載：
+
+- `iron-log-debug-apk`：測試版，可直接裝在 Android 手機試用
+- `iron-log-release-aab-v編號`：正式版，上傳到 Google Play Console 用
+
+正式版需要兩個 Secrets（Settings → Secrets and variables → Actions）：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`。
+上傳金鑰的備份放在擁有者自己的雲端硬碟，不在這個程式庫裡。弄丟的話可到 Play Console 申請重設上傳金鑰。
