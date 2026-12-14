@@ -1727,7 +1727,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v14';
+const APP_VER='v15';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -2192,7 +2192,7 @@ function drawSets(en,e,ru,eid){
       if(s.ok){ if(s.aw==null) s.aw=s.w; if(s.ar==null) s.ar=s.r; }
       const needReps = s.ok && s.amrap && s.ar==null;   // 力竭組沒有目標次數，得問實際做幾下
       save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
-      if(s.ok) Rest.afterSet(en,e);
+      if(s.ok){ Native.buzz('tap'); Rest.afterSet(en,e); }
       if(s.ok && before<weekGoal() && weekCount(cw)>=weekGoal()){
         const st=weekStreak();
         setTimeout(()=>toast(`🎉 本週目標 ${weekGoal()} 天達成！${st>1?`已經連續 ${st} 週`:''}`),needReps?1800:0);
@@ -2302,9 +2302,91 @@ function drawRest(en){
 }
 
 /* ═══════════════════════════════════════════════════════
+   手機原生功能（只在 App 裡有作用；網頁版自動退回原本做法）
+   - 震動：App 用手機內建的觸覺回饋（iPhone 也有）；網頁版用 navigator.vibrate（iPhone 網頁不支援）
+   - 休息結束通知：App 切到背景或鎖螢幕時，先排好一則「休息結束」通知，回到 App 就取消
+     （在畫面上時已經有提示音，不重複通知）
+   全部在手機本機完成，不經過任何伺服器、不追蹤。
+   ═══════════════════════════════════════════════════════ */
+const Native=(()=>{
+  const C=window.Capacitor;
+  const isApp=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+  const P=(isApp&&C.Plugins)||{};
+  const H=P.Haptics, LN=P.LocalNotifications;
+  const REST_ID=1001;
+  const AK=KEY+'_notifAsked';
+
+  // kind：'tap' 打勾一組（輕）、'tick' 提示（中）、'done' 休息結束（成功的兩下）
+  function buzz(kind){
+    try{
+      if(H){
+        if(kind==='done') H.notification({type:'SUCCESS'});
+        else H.impact({style:kind==='tap'?'LIGHT':'MEDIUM'});
+        return;
+      }
+      if(!navigator.vibrate) return;
+      if(kind==='done') navigator.vibrate([200,100,200]);
+      else if(kind==='tick') navigator.vibrate(150);
+      // 'tap' 在網頁版不震：Android 瀏覽器的震動太粗，每打勾一次都震會很吵
+    }catch(_){}
+  }
+
+  async function perm(){
+    if(!LN) return 'none';
+    try{ return (await LN.checkPermissions()).display; }catch(_){ return 'none'; }
+  }
+  // 第一次開始休息倒數時（使用者剛點擊）才問一次要不要允許通知；拒絕了就不再煩他
+  async function askOnce(){
+    if(!LN) return;
+    try{
+      if(localStorage.getItem(AK)) return;
+      const p=await perm();
+      if(p!=='prompt'&&p!=='prompt-with-rationale') return;
+      localStorage.setItem(AK,'1');
+      await LN.requestPermissions();
+    }catch(_){}
+  }
+  async function askNow(){
+    if(!LN) return 'none';
+    try{ localStorage.setItem(AK,'1'); return (await LN.requestPermissions()).display; }catch(_){ return 'none'; }
+  }
+
+  async function scheduleRest(endMs,label){
+    if(!LN||endMs<=Date.now()+1000) return;
+    try{
+      if(await perm()!=='granted') return;
+      let exact=true;
+      try{ exact=(await LN.checkPermissions()).exact_alarm!=='denied'; }catch(_){}
+      await LN.cancel({notifications:[{id:REST_ID}]});
+      await LN.schedule({notifications:[{
+        id:REST_ID,
+        title:'休息結束 💪',
+        body:label?`開始下一組：${label}`:'開始下一組',
+        schedule:{at:new Date(endMs), allowWhileIdle:true},
+        // 沒有「精準鬧鐘」權限時就用一般排程（可能晚幾秒），不要跳去系統設定打斷使用者
+        isExactNotification:exact,
+      }]});
+    }catch(_){}
+  }
+  function cancelRest(){
+    if(!LN) return;
+    try{ LN.cancel({notifications:[{id:REST_ID}]}).catch(()=>{}); }catch(_){}
+  }
+
+  // App 切到背景／回到前景
+  function onAppState(fn){
+    if(isApp&&P.App) P.App.addListener('appStateChange',s=>fn(!!s.isActive));
+    else document.addEventListener('visibilitychange',()=>fn(!document.hidden));
+  }
+
+  return {isApp, hasNotif:!!LN, buzz, perm, askOnce, askNow, scheduleRest, cancelRest, onAppState};
+})();
+
+/* ═══════════════════════════════════════════════════════
    組間休息計時
    用「結束時間點」計算，不是每秒減一：切去別的 App 再回來，剩餘時間仍然正確。
-   限制：網頁在背景或螢幕鎖定時不會響，iPhone 也不支援震動；回到畫面時會補上提示。
+   限制：網頁版在背景或螢幕鎖定時不會響，iPhone 網頁也不支援震動；回到畫面時會補上提示。
+   App 版：切到背景時會排一則「休息結束」通知（見 Native），震動用手機內建觸覺回饋。
    ═══════════════════════════════════════════════════════ */
 const Rest=(()=>{
   const RK=KEY+'_rest';
@@ -2372,13 +2454,14 @@ const Rest=(()=>{
     $('rbSkip').textContent='好';
     $('rbProg').style.width='0%';
     play('end');
-    try{ navigator.vibrate&&navigator.vibrate([200,100,200]); }catch(_){}
+    Native.buzz('done');
     clearTimeout(doneT); doneT=setTimeout(()=>{ if(!st) bar.classList.remove('on','done','flash'); },4500);
   }
   function run(){ clearInterval(tick); tick=setInterval(paint,250); paint(); }
 
   function start(sec,label){
     unlockAudio();
+    Native.askOnce();
     clearTimeout(doneT);
     $('restbar').classList.remove('done','flash');
     $('rbSkip').textContent='略過';
@@ -2392,7 +2475,7 @@ const Rest=(()=>{
     if(st.end<=Date.now()) st.end=Date.now()+1000;
     persist(); paint();
   }
-  function stop(){ clearInterval(tick); tick=null; st=null; persist(); paint(); }
+  function stop(){ clearInterval(tick); tick=null; st=null; persist(); paint(); Native.cancelRest(); }
 
   // 打勾完成一組之後：自動模式就開始倒數；整天的組數都做完了就不用休息
   function afterSet(en,e){
@@ -2407,7 +2490,11 @@ const Rest=(()=>{
 
   // 重新整理或從背景回來時接續上次的倒數
   try{ const o=JSON.parse(localStorage.getItem(RK)||'null'); if(o&&o.end&&o.total) st=o; }catch(_){}
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&st) run(); });
+  // 回到畫面：取消背景通知、接續倒數；切到背景（App 版）：排好休息結束通知
+  Native.onAppState(active=>{
+    if(active){ Native.cancelRest(); if(st) run(); }
+    else if(st) Native.scheduleRest(st.end, st.label);
+  });
 
   return {start, stop, adjust, afterSet, mode, fmt, beep:play, unlock:unlockAudio, test(){ unlockAudio(); play('end'); }, resume(){
     $('rbMinus').onclick=()=>adjust(-15);
@@ -2532,7 +2619,7 @@ const Cool=(()=>{
     $('cdBar').style.width=(run.phase==='prep'?0:Math.min(100,100*el/run.total))+'%';
     $('cdSide').textContent=run.phase==='prep'?'擺好姿勢，準備開始':(st.side?(el<run.total/2?'先做一邊':'換另一邊'):'保持呼吸，慢慢放鬆');
     if(run.paused) return;
-    if(run.phase==='hold'&&st.side&&!run.half&&el>=run.total/2){ run.half=true; Rest.beep('tick'); try{navigator.vibrate&&navigator.vibrate(150);}catch(_){} }
+    if(run.phase==='hold'&&st.side&&!run.half&&el>=run.total/2){ run.half=true; Rest.beep('tick'); Native.buzz('tick'); }
     if(s>=1&&s<=3&&run.lastTick!==s&&left>s-0.6){ run.lastTick=s; Rest.beep('tick'); }
     if(left<=0){
       if(run.phase==='prep'){ begin('hold'); paint(); }
@@ -3465,6 +3552,18 @@ function goalSectHTML(){
   </div>`;
 }
 function openMenu(){ menuPage=null; openSettings(); }
+/* 設定頁「休息結束通知」狀態列（只在 App 裡出現） */
+async function drawNotif(){
+  const box=$('notifBox'); if(!box) return;
+  const p=await Native.perm();
+  if(p==='granted'){ box.innerHTML='<div class="hintbox" style="margin-top:10px">✅ 休息結束通知已開啟：鎖螢幕或切到其他 App 也會提醒你。</div>'; return; }
+  box.innerHTML=`<button class="btn" id="notifAsk" style="width:100%;margin-top:10px;padding:10px">🔔 開啟休息結束通知</button>`;
+  $('notifAsk').onclick=async()=>{
+    const r=await Native.askNow();
+    if(r==='granted'){ toast('已開啟：鎖螢幕時休息結束也會提醒你'); drawNotif(); }
+    else toast('手機沒有允許通知：請到手機「設定 → App → 鐵日誌 → 通知」打開');
+  };
+}
 function openSettings(){
   if(!menuPage){
     const html=`<div class="mgrid">${MENU.map(m=>`<button class="mtile" data-mp="${m.k}">
@@ -3529,8 +3628,11 @@ function openSettings(){
       <button class="pill ${Rest.mode()==='auto'?'on':''}" data-tm="auto">打勾後自動倒數</button>
       <button class="pill ${Rest.mode()==='manual'?'on':''}" data-tm="manual">手動開始</button>
     </div>
-    <button class="btn" id="tmTest" style="width:100%;margin-top:10px;padding:10px">🔔 測試提示音</button>
-    <div class="hintbox">休息秒數在每個動作的「組間休息」設定。剩 3 秒開始短嗶，時間到響三聲；提示音會和你正在聽的音樂一起播，不會讓音樂暫停。<br>聽不到的話：先按上面「測試提示音」，並確認手機沒有切到靜音（睡眠／專注模式不影響）。要停在這個畫面才會響，鎖定螢幕或切去其他 App 時不會響。iPhone 不支援震動。</div>
+    <button class="btn" id="tmTest" style="width:100%;margin-top:10px;padding:10px">🔔 測試提示音${Native.isApp?'＋震動':''}</button>
+    ${Native.hasNotif?'<div id="notifBox"></div>':''}
+    <div class="hintbox">休息秒數在每個動作的「組間休息」設定。剩 3 秒開始短嗶，時間到響三聲${Native.isApp?'並震動':''}；提示音會和你正在聽的音樂一起播，不會讓音樂暫停。<br>聽不到的話：先按上面「測試提示音」，並確認手機沒有切到靜音（睡眠／專注模式不影響）。${Native.hasNotif
+      ?'鎖定螢幕或切去其他 App 時，時間到會跳一則「休息結束」通知（要先允許通知）。'
+      :'要停在這個畫面才會響，鎖定螢幕或切去其他 App 時不會響。iPhone 網頁版不支援震動。'}</div>
   </div>
   <div class="sect" id="dataSect">
     <div class="secth"><span class="lbl">資料</span><span class="rule"></span></div>
@@ -3558,7 +3660,8 @@ function openSettings(){
     $('sheetBody').querySelectorAll('[data-u]').forEach(p=>p.onclick=()=>{
       S.settings.unit=p.dataset.u; save(); openSettings(); renderAll();
     });
-    $('tmTest').onclick=()=>Rest.test();
+    $('tmTest').onclick=()=>{ Rest.test(); Native.buzz('done'); };
+    drawNotif();
     $('sheetBody').querySelectorAll('[data-tm]').forEach(p=>p.onclick=()=>{
       S.settings.timer=p.dataset.tm; save();
       $('sheetBody').querySelectorAll('[data-tm]').forEach(x=>x.classList.toggle('on',x===p));
