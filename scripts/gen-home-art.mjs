@@ -99,6 +99,20 @@ const SET = {
     a: 'both arms point STRAIGHT FORWARD in front of the chest, hands only shoulder-width apart, the band short between them',
     b: 'both arms spread WIDE OUT TO THE SIDES in a T shape, the band stretched long across the front of the chest, shoulder blades squeezed together',
     muscle: 'the rear deltoids and the upper back between the shoulder blades' },
+  // 不是居家動作，但同樣用兩格法：附輔助引體向上（同一台機器）＋雙槓撐體當畫風與器材基準
+  // 使用者 12-15：先查真實示範（StrengthLog、Fitwill：跪在踏板、面向機器、握兩側平行握把、手臂打直→彎到上臂水平）。
+  // 畫風一律比照大部分動作用的 dips 那種 3D 光澤半透明風；側面看才看得到「面向機器」、手肘角度和踏板。
+  assistdip: { ref: ['dips'], still: 'b', view: 'pure SIDE VIEW (profile) from the athlete\'s left side, IDENTICAL camera in both panels',
+    what: 'an ASSISTED DIP on a GRAVITRON-STYLE assisted dip/chin machine. The machine (dark graphite grey, smooth 3D render) stands on the RIGHT side of each panel: a tall upright frame with a visible rectangular weight stack and pull-up handles at the top. The athlete FACES THE MACHINE (faces RIGHT, toward the machine column). Both KNEES rest on the machine\'s padded knee platform, which sticks out from the machine toward the left; the lower legs are bent up behind, feet together. Both hands grip the machine\'s two PARALLEL DIP HANDLES, which stick out horizontally from the machine toward the athlete, one on each side of the body, palms facing inward. The knees on the pad and the hands on the handles stay on exactly the same spots in both panels',
+    a: 'TOP position: both arms fully STRAIGHT and locked, pointing straight down from the shoulders to the handles, torso upright with a very slight forward lean, shoulders pressed down',
+    b: 'BOTTOM position: elbows bent to about 90 degrees and pointing straight BACK (toward the left), the upper arms are horizontal, torso leaning slightly forward; the shoulders, head, hips, knees AND the knee platform are all clearly LOWER in the panel than in the left panel (the platform moves down with the knees)',
+    muscle: 'the pectoral (chest) muscles and the triceps' },
+  // 輔助引體向上：使用者 12-15 要求改回大部分動作的畫風（dips 那種），姿勢比照原圖（從背後、跪在踏板上）
+  assistpullup: { ref: ['dips'], still: 'b', view: 'seen from BEHIND and slightly to the left (three-quarter rear view), IDENTICAL camera in both panels',
+    what: 'an ASSISTED PULL-UP on a GRAVITRON-STYLE assisted pull-up machine (dark graphite grey, smooth 3D render): a tall frame with a weight-stack column, overhead pull-up handles at the top, and a padded knee platform. The athlete FACES THE MACHINE with the back toward the viewer, both knees on the padded knee platform, lower legs bent up behind, hands gripping the overhead handles slightly wider than the shoulders. The machine frame and the handles stay on exactly the same spots in both panels; only the body and the knee platform move. The RENDERING STYLE must be exactly like the attached image: bright glossy translucent amber 3D figure, softly lit, NOT a flat drawing with outlines',
+    a: 'BOTTOM position: arms almost fully STRAIGHT overhead, body hanging low, the knee platform low',
+    b: 'TOP position: elbows bent and pulled down to the sides of the ribs, the chin above the handles, the body and the knee platform clearly HIGHER in the panel than in the left panel',
+    muscle: 'the latissimus dorsi (lats) on the back' },
   bandwalk: { ref: 'squat', still: 'b', view: 'front view',
     what: `a BANDED LATERAL WALK: a short loop resistance band around both legs just above the knees, standing in a slight half squat, hands on the hips (no barbell). ${BAND}`,
     a: 'feet hip-width apart',
@@ -126,8 +140,8 @@ function imageFrom(res) {
 const ids = process.argv.slice(2);
 for (const [id, x] of Object.entries(SET)) {
   if (ids.length && !ids.includes(id)) continue;
-  const prompt = `The attached image is one illustration from our fitness app. Draw a NEW illustration in EXACTLY the
-same art style, palette, rendering and background as the attached image.
+  const prompt = `The attached image${[].concat(x.ref).length>1?'s are illustrations':' is one illustration'} from our fitness app. Draw a NEW illustration in EXACTLY the
+same art style, palette, rendering and background as the attached image${[].concat(x.ref).length>1?'s':''}.
 
 ${STYLE}
 
@@ -144,9 +158,10 @@ Do NOT draw any vertical line, seam, border, divider or gap in the middle of the
 simply continues from the left panel into the right panel.
 THE HEAD IN BOTH PANELS IS A SMOOTH FEATURELESS MANNEQUIN FORM: absolutely no eyes, eyebrows, nose, mouth, lips or ears.
 The glowing target muscle in BOTH panels is ${x.muscle}.`;
+  const refs = [].concat(x.ref);   // 可以附一張或多張基準圖
   const body = {
     contents: [{ parts: [
-      { inline_data: { mime_type: 'image/png', data: b64(`img/src/${x.ref}.png`) } },
+      ...refs.map(r => ({ inline_data: { mime_type: 'image/png', data: b64(`img/src/${r}.png`) } })),
       { text: prompt },
     ] }],
     generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: '3:2' } },
