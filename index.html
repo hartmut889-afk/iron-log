@@ -313,6 +313,8 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .fld input::-webkit-outer-spin-button,.fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .fld input:focus{border-color:var(--accent);outline:none}
 .fld u{position:absolute;right:8px;top:50%;translate:0 -50%;font-size:10px;color:var(--text3);text-decoration:none;pointer-events:none}
+.fld .tag{position:absolute;left:8px;top:50%;translate:0 -50%;font-size:10px;font-weight:700;font-style:normal;color:var(--accent);pointer-events:none}
+.fld.assist input{padding-left:34px}
 .setx{text-align:center;color:var(--text3);font-size:12px}
 .chk{width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--text3);justify-self:center}
 .chk:hover{border-color:var(--ok);color:var(--ok)}
@@ -740,7 +742,7 @@ const DB = [
     eq:['seat'], ar:[{at:'bar',d:[1,0],l:22}]},
  d:[4,10,90]},
 
-{id:'assistpullup', n:'輔助引體向上', en:'Assisted Pull-up', part:'back', eq:'machine',
+{id:'assistpullup', n:'輔助引體向上', en:'Assisted Pull-up', part:'back', eq:'machine', assist:true,
  pri:['lat'], sec:['bic','rho'], force:'垂直拉',
  fn:'跪在輔助踏板上減輕體重，雙手握橫桿把身體往上拉到下巴過桿。',
  cues:['配重越重代表輔助越多，能力進步就往下調','先下沉肩胛再彎手肘往上拉','胸口往橫桿靠近，下巴超過橫桿','下放到手臂接近伸直，控制速度'],
@@ -1727,7 +1729,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v15';
+const APP_VER='v16';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -1856,12 +1858,19 @@ const wUnit=e=>isBandEx(e)?'lb':u();
 const toUe=(e,v)=>v==null?null:(isBandEx(e)?v:toU(v));
 const toKge=(e,v)=>v==null?null:(isBandEx(e)?v:toKg(v));
 const dispWe=(e,v)=>isBandEx(e)?fmt(v,true):dispW(v);
-const volOf=entries=>{ let v=0; entries.forEach(en=>{ if(isBandEx(BYID[en.ex])) return;
+/* 輔助動作（輔助引體向上等）：重量欄記的是機器「幫你扛」的重量，數字越小越強。
+   所以紀錄取「最少輔助」、不算估算 1RM、不算進訓練總量，配重建議是逐步減少輔助。
+   自訂動作名稱有「輔助」兩個字也算。 */
+const isAssistEx=e=>!!e&&(!!e.assist||/輔助|assisted/i.test(e.n||''));
+const volOf=entries=>{ let v=0; entries.forEach(en=>{ const ex=BYID[en.ex]; if(isBandEx(ex)||isAssistEx(ex)) return;
   en.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) v+=w*r; }}); }); return v; };
-/* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數 */
-const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:['最大重量','估算 1RM'];
+/* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數；
+   輔助動作＝最少輔助／最多次數 */
+const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:isAssistEx(e)?['最少輔助','最多次數']:['最大重量','估算 1RM'];
 const prV=(e,b)=>isBandEx(e)
   ? [`${dispWe(e,b.w)}<em>lb</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
+  : isAssistEx(e)
+  ? [`${dispW(b.w)}<em>${u()}</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
   : [`${dispW(b.w)}<em>${u()}</em>`, `${dispW(b.e1)}<em>${u()}</em>`];
 const prCells=(e,b)=>{ const k=prK(e), v=prV(e,b);
   return `<div class="prcell hi"><div class="k">${k[0]}</div><div class="v num">${v[0]}</div></div>
@@ -1875,7 +1884,7 @@ const epley = (kg,rp) => kg*(1+rp/30);
 
 function bestOf(exId, before){
   let w=0,e1=0,wd=null,ed=null,lastDate=null,lastSets=null,rmax=0;
-  const band=isBandEx(BYID[exId]);
+  const band=isBandEx(BYID[exId]), assist=isAssistEx(BYID[exId]);
   for(const k of Object.keys(S.days)){
     for(const en of S.days[k].entries){
       if(en.ex!==exId) continue;
@@ -1885,9 +1894,10 @@ function bestOf(exId, before){
         const kg=st.aw!=null?st.aw:st.w, rp=st.ar!=null?st.ar:st.r;
         if(!kg||!rp) continue;
         any=true;
-        if(kg>w){w=kg;wd=k;}
+        // 輔助動作：輔助越少越強，所以取最小值
+        if(assist ? (!w||kg<w) : kg>w){w=kg;wd=k;}
         if(rp>rmax) rmax=rp;
-        if(!band&&rp<=E1_MAX_REPS){
+        if(!band&&!assist&&rp<=E1_MAX_REPS){
           const e=epley(kg,rp);
           if(e>e1){e1=e;ed=k;}
         }
@@ -1898,7 +1908,7 @@ function bestOf(exId, before){
     }
   }
   // 手動輸入的最大重量同樣要參與 1RM 推估，否則沒做過任何一組就永遠拿不到配重建議
-  const mm=S.manualMax[exId];
+  const mm=assist?null:S.manualMax[exId];   // 輔助動作沒有「最大重量」可手動設定
   if(mm&&mm.w>0){
     if(mm.w>w){ w=mm.w; wd=null; }
     if(!band){ const me=epley(mm.w, Math.min(mm.r||1, E1_MAX_REPS));
@@ -2167,7 +2177,7 @@ function drawSets(en,e,ru,eid){
     const rPlace=s.amrap?'力竭':'–';
     return `<div class="setrow ${s.ok?'on':''} ${s.warm?'warm':''} ${s.amrap?'amrap':''}" data-i="${i}">
       <span class="setno num">${no}</span>
-      <span class="fld"><input type="number" inputmode="decimal" step="${isBandEx(e)?1:0.5}" min="0" data-f="w" value="${w!=null?fmt(toUe(e,w),true):''}" placeholder="–" aria-label="第${no}組${isBandEx(e)?'彈力帶磅數':'重量'}"><u>${wUnit(e)}</u></span>
+      <span class="fld${isAssistEx(e)?' assist':''}">${isAssistEx(e)?'<i class="tag">輔助</i>':''}<input type="number" inputmode="decimal" step="${isBandEx(e)?1:0.5}" min="0" data-f="w" value="${w!=null?fmt(toUe(e,w),true):''}" placeholder="–" aria-label="第${no}組${isBandEx(e)?'彈力帶磅數':isAssistEx(e)?'輔助重量':'重量'}"><u>${wUnit(e)}</u></span>
       <span class="setx">×</span>
       <span class="fld"><input type="number" inputmode="numeric" step="1" min="0" data-f="r" value="${r!=null?r:''}" placeholder="${rPlace}" aria-label="第${no}組次數"><u>${ru}</u></span>
       <button class="chk" data-a="ok" aria-label="標記完成"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
@@ -2253,6 +2263,7 @@ function drawMix(en,e,b,eid){
     note.textContent='';
     return;
   }
+  if(isAssistEx(e)){ drawAssistMix(en,e,b,eid); return; }
   if(!b.e1){
     box.innerHTML=`<div class="mixr" style="display:block"><span class="g">還沒有配重建議</span><br>
       <span class="s">填入重量並打勾任一組，或到動作說明頁設定最大重量，這裡就會算出配重</span></div>`;
@@ -2288,6 +2299,48 @@ function drawMix(en,e,b,eid){
       },`已套用${m.g}`);
     };
   });
+}
+/* 輔助動作的配重建議：用「雙重進步法」。
+   上次每一組都做到 ASSIST_UP 下以上 → 輔助減一格；沒做到 → 輔助不變，先把次數做上去。
+   起點用上次最少的輔助；沒有上次就用歷史最少輔助。 */
+const ASSIST_UP=10, ASSIST_REPS=8;
+const aStep=()=>u()==='kg'?5:10;   // 輔助機的配重片多半 5 kg 一格
+function assistPlan(b){
+  const last=(b.lastSets||[]).map(s=>({w:s.aw!=null?s.aw:s.w, r:s.ar!=null?s.ar:s.r})).filter(s=>s.w>0&&s.r>0);
+  if(!last.length&&!b.w) return null;
+  const base=last.length?Math.min(...last.map(s=>s.w)):b.w;
+  const allHit=last.length>0&&last.every(s=>s.r>=ASSIST_UP);
+  // 不改你機器上實際用的數字，只在要減的時候往下減一格
+  const nextU=allHit?Math.max(0,toU(base)-aStep()):toU(base);
+  return {w:nextU>0?toKg(nextU):0, down:allHit, base, last:last.length>0, noAssist:allHit&&nextU<=0};
+}
+function drawAssistMix(en,e,b,eid){
+  const box=$('mix'), note=$('mixnote');
+  const p=assistPlan(b);
+  if(!p){
+    box.innerHTML=`<div class="mixr" style="display:block"><span class="g">還沒有輔助建議</span><br>
+      <span class="s">重量欄填機器的輔助重量（機器幫你扛多少），數字越小代表越強。填好並打勾任一組，這裡就會建議下次怎麼減輔助。</span></div>`;
+    note.textContent='';
+    return;
+  }
+  const ru=e.unitReps||'下';
+  const title=p.noAssist?'可以挑戰不用輔助了':p.down?'下次減少輔助':'維持輔助、先加次數';
+  const why=!p.last?`從你最少的輔助 ${dispW(p.base)} ${u()} 開始。`
+    :p.down?`上次每組都做到 ${ASSIST_UP} 下以上，輔助可以減 ${aStep()}${u()}。`
+    :`上次還沒每組都做到 ${ASSIST_UP} 下，輔助先不變，每組做到 ${ASSIST_UP} 下再減。`;
+  const plan=p.noAssist?`不用輔助 × 能做幾${ru}就做幾${ru} × 3 組`:`輔助 ${dispW(p.w)}${u()} × ${ASSIST_REPS}${ru} × 3 組`;
+  box.innerHTML=`<button class="mixr" data-a="1">
+    <span><span class="g">${title}</span><br><span class="s">${why}</span>
+    <br><span class="plan num">${plan}</span></span></button>`;
+  note.innerHTML=`輔助動作是<b>輔助越少越強</b>：進步就往下調。點上面套用，只會換掉<b>還沒打勾</b>的組。`;
+  box.querySelector('.mixr').onclick=()=>{
+    applySets(en,e,eid,()=>{
+      const keep=en.sets.filter(s=>s.ok);
+      en.sets=keep.concat([0,1,2].map(()=>p.noAssist
+        ? {w:null,r:null,aw:null,ar:null,ok:false,amrap:true}
+        : {w:p.w,r:ASSIST_REPS,aw:null,ar:null,ok:false}));
+    },'已套用輔助建議');
+  };
 }
 function drawRest(en){
   const box=$('rest'); if(!box) return;
@@ -2720,7 +2773,7 @@ function openIntro(exId,backTo){
       ${prCells(e,b)}
       <div class="lastlog"><span style="color:var(--text3)">${b.wd?`達成於 ${b.wd}`:(b.w?'手動設定':'還沒有紀錄，練完打勾就會出現')}</span></div>
     </div>
-    ${isBandEx(e)?'':`<button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>`}
+    ${isBandEx(e)||isAssistEx(e)?'':`<button class="addset" id="setMax" style="margin-top:8px">${mmCur?'修改手動設定的最大重量':'手動設定最大重量'}</button>`}
     <div id="maxBox"></div>
   </div>`;
 
@@ -2855,7 +2908,8 @@ function addToDay(ids){
   ids.forEach(id=>{
     const en=mkEntry(id); if(!en) return;
     const b=bestOf(id);
-    if(b.w) en.sets.forEach(s=>s.w=isBandEx(BYID[id])?b.w:(Math.round((b.w*0.8)/2.5)*2.5||b.w));
+    // 一般動作帶入最大重量的 8 成；彈力帶與輔助動作直接帶入（輔助打 8 折反而更難）
+    if(b.w) en.sets.forEach(s=>s.w=(isBandEx(BYID[id])||isAssistEx(BYID[id]))?b.w:(Math.round((b.w*0.8)/2.5)*2.5||b.w));
     dd.entries.push(en);
   });
   save(); renderAll(); toast(`已加入 ${ids.length} 個動作`);
@@ -3043,10 +3097,12 @@ function openCopy(){
 const SHARE_URL='hartmut889-afk.github.io/iron-log';
 function loadImg(src){ return new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; }); }
 function prevBestKg(exId,k){
+  const assist=isAssistEx(BYID[exId]);   // 輔助動作：之前「最少」的輔助
   let w=0;
   for(const d in S.days){ if(d>=k) continue;
     for(const en of S.days[d].entries){ if(en.ex!==exId) continue;
-      for(const st of en.sets){ if(!st.ok||st.warm) continue; const kg=st.aw!=null?st.aw:st.w; if(kg>w) w=kg; } } }
+      for(const st of en.sets){ if(!st.ok||st.warm) continue; const kg=st.aw!=null?st.aw:st.w;
+        if(assist ? (kg>0&&(!w||kg<w)) : kg>w) w=kg; } } }
   return w;
 }
 function shareRows(k){
@@ -3056,10 +3112,16 @@ function shareRows(k){
     const done=en.sets.filter(s=>s.ok&&!s.warm);
     if(!done.length) return null;
     let top=null;
+    const assist=isAssistEx(e);
+    // 一般動作取最重的一組；輔助動作取輔助最少的一組（越少越強）
+    const better=(kg,rp)=>{ if(!top) return true;
+      const a=kg||0, b=top.kg||0;
+      if(a===b) return (rp||0)>(top.rp||0);
+      return assist ? (a>0&&(b===0||a<b)) : a>b; };
     for(const st of done){ const kg=st.aw!=null?st.aw:st.w, rp=st.ar!=null?st.ar:st.r;
-      if(!top||(kg||0)>(top.kg||0)||((kg||0)===(top.kg||0)&&(rp||0)>(top.rp||0))) top={kg,rp}; }
+      if(better(kg,rp)) top={kg,rp}; }
     const pb=prevBestKg(e.id,k);
-    return {e, n:done.length, top, pr: top.kg>0 && pb>0 && top.kg>pb};
+    return {e, n:done.length, top, pr: top.kg>0 && pb>0 && (assist ? top.kg<pb : top.kg>pb)};
   }).filter(Boolean);
 }
 async function shareData(k){
@@ -3081,7 +3143,7 @@ const FONT={
   mono:'ui-monospace,"SF Mono","Roboto Mono",Menlo,monospace'
 };
 function topSetTxt(r,sep){ const ru=r.e.unitReps||'下';
-  return r.top.kg?`${dispWe(r.e,r.top.kg)}${sep||' '}${wUnit(r.e)} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
+  return r.top.kg?`${isAssistEx(r.e)?'輔助 ':''}${dispWe(r.e,r.top.kg)}${sep||' '}${wUnit(r.e)} × ${r.top.rp||'–'}`:`${r.top.rp||'–'} ${ru}`; }
 function fitTxt(c,t,max){ if(c.measureText(t).width<=max) return t; while(t.length>1&&c.measureText(t+'…').width>max) t=t.slice(0,-1); return t+'…'; }
 function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); }
 
@@ -3452,24 +3514,25 @@ function maxSectHTML(){
   for(const id in S.manualMax) if(BYID[id]) used.add(id);
   const order=Object.keys(PARTS);
   const rows=[...used].map(id=>({id,e:BYID[id],b:bestOf(id)}))
-    .sort((a,b)=>(order.indexOf(a.e.part)-order.indexOf(b.e.part))||((b.b.w||0)-(a.b.w||0)));
+    // 輔助動作的數字是「輔助」不是負重，排在同部位最後，不跟一般重量比大小
+    .sort((a,b)=>(order.indexOf(a.e.part)-order.indexOf(b.e.part))||(isAssistEx(a.e)-isAssistEx(b.e))||((b.b.w||0)-(a.b.w||0)));
   const withRec=rows.filter(r=>r.b.w).length;
   const groups=order.map(p=>({p,list:rows.filter(r=>r.e.part===p)})).filter(g=>g.list.length);
   const rowHTML=list=>list.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
         <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
         <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
-        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
+        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${isAssistEx(e)?`<div class="e">最少輔助${b.rmax?` · 最多 ${b.rmax} ${e.unitReps||'下'}`:''}</div>`:b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
       </button>`).join('');
   return `
   <div class="sect">
     <div class="secth"><span class="lbl">最大重量</span><span class="rule"></span></div>
     ${rows.length?groups.map(({p,list})=>{
-        const top=list.find(r=>r.b.w), n=list.filter(r=>r.b.w).length;
+        const top=list.find(r=>r.b.w&&!isAssistEx(r.e)&&!isBandEx(r.e)), n=list.filter(r=>r.b.w).length;
         return `<details class="bhist mxg" data-mg="${p}" ${maxOpen.has(p)?'open':''} style="margin-top:8px">
         <summary><b><i class="cdot" style="background:${PARTS[p].c}"></i>${PARTS[p].n}</b><span class="hs">${list.length} 個動作 · ${n} 個有紀錄${top?` · 最重 ${dispW(top.b.w)} ${u()}`:''}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div class="maxlist">${rowHTML(list)}</div>
       </details>`;}).join('')+`
-      <div class="hintbox">依部位分類，點部位展開看各動作的最大重量。共 ${rows.length} 個動作，其中 ${withRec} 個已有紀錄。最大重量取打勾完成的正式組（不含熱身組），點任一動作可以手動設定。</div>`
+      <div class="hintbox">依部位分類，點部位展開看各動作的最大重量。共 ${rows.length} 個動作，其中 ${withRec} 個已有紀錄。最大重量取打勾完成的正式組（不含熱身組），點任一動作可以手動設定。輔助動作（例如輔助引體向上）顯示的是最少用過的輔助，數字越小越強。</div>`
     :`<div class="hintbox" style="margin-top:0">還沒有用過任何動作。排好課表、練完打勾後，這裡就會列出每個動作的最大重量。</div>`}
   </div>`;
 }
