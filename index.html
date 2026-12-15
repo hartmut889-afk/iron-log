@@ -2328,19 +2328,38 @@ function drawAssistMix(en,e,b,eid){
   const why=!p.last?`從你最少的輔助 ${dispW(p.base)} ${u()} 開始。`
     :p.down?`上次每組都做到 ${ASSIST_UP} 下以上，輔助可以減 ${aStep()}${u()}。`
     :`上次還沒每組都做到 ${ASSIST_UP} 下，輔助先不變，每組做到 ${ASSIST_UP} 下再減。`;
-  const plan=p.noAssist?`不用輔助 × 能做幾${ru}就做幾${ru} × 3 組`:`輔助 ${dispW(p.w)}${u()} × ${ASSIST_REPS}${ru} × 3 組`;
-  box.innerHTML=`<button class="mixr" data-a="1">
-    <span><span class="g">${title}</span><br><span class="s">${why}</span>
-    <br><span class="plan num">${plan}</span></span></button>`;
-  note.innerHTML=`輔助動作是<b>輔助越少越強</b>：進步就往下調。點上面套用，只會換掉<b>還沒打勾</b>的組。`;
-  box.querySelector('.mixr').onclick=()=>{
-    applySets(en,e,eid,()=>{
-      const keep=en.sets.filter(s=>s.ok);
-      en.sets=keep.concat([0,1,2].map(()=>p.noAssist
-        ? {w:null,r:null,aw:null,ar:null,ok:false,amrap:true}
-        : {w:p.w,r:ASSIST_REPS,aw:null,ar:null,ok:false}));
-    },'已套用輔助建議');
-  };
+  // 輔助版的組數搭配：用「比建議輔助多幾格」表示，越輕鬆的組給越多輔助
+  const SCH=[
+    {g:title, s:why, sets:p.noAssist?[{k:0,amrap:true},{k:0,amrap:true},{k:0,amrap:true}]
+      :[{k:0,reps:ASSIST_REPS},{k:0,reps:ASSIST_REPS},{k:0,reps:ASSIST_REPS}]},
+    {g:'反向金字塔', s:'輔助最少的先做，逐組加輔助、加次數',
+      sets:[{k:0,reps:6},{k:1,reps:8},{k:2,reps:10}]},
+    {g:'增肌＋力竭', s:'前兩組固定，最後一組多一格輔助、做到做不動',
+      sets:[{k:0,reps:10},{k:0,reps:10},{k:1,amrap:true}]}
+  ];
+  const WU={g:'熱身組', s:'插到最前面，輔助給多一點，不計入紀錄',
+    sets:[{k:4,reps:8},{k:2,reps:5}]};
+  const mk=(spec,warm)=>spec.map(x=>{ const wu=toU(p.w||0)+x.k*aStep();
+    return {w:wu>0?toKg(wu):null, r:x.amrap?null:x.reps, aw:null, ar:null, ok:false,
+      ...(x.amrap?{amrap:true}:{}), ...(warm?{warm:true}:{})}; });
+  const lbl=st=>`${st.w?`輔助 ${dispW(st.w)}${u()}`:'不用輔助'}×${st.amrap?'力竭':st.r}`;
+  box.innerHTML=SCH.map((m,i)=>`<button class="mixr" data-i="${i}">
+    <span><span class="g">${m.g}</span><br><span class="s">${m.s}</span>
+    <br><span class="plan num">${mk(m.sets).map(lbl).join(' · ')}</span></span></button>`).join('')
+    +`<button class="mixr" data-warm="1">
+    <span><span class="g">＋ ${WU.g}</span><br><span class="s">${WU.s}</span>
+    <br><span class="plan num">${mk(WU.sets,true).map(lbl).join(' · ')}</span></span></button>`;
+  note.innerHTML=`輔助動作是<b>輔助越少越強</b>：進步就往下調，每格 ${aStep()}${u()}。套用只會換掉<b>還沒打勾</b>的組。`;
+  box.querySelectorAll('.mixr').forEach(btn=>{
+    btn.onclick=()=>{
+      if(btn.dataset.warm){
+        applySets(en,e,eid,()=>{ en.sets=mk(WU.sets,true).concat(en.sets.filter(s=>!s.warm)); },'已插入熱身組');
+        return;
+      }
+      const m=SCH[+btn.dataset.i];
+      applySets(en,e,eid,()=>{ en.sets=en.sets.filter(s=>s.ok).concat(mk(m.sets)); },`已套用${+btn.dataset.i?m.g:'輔助建議'}`);
+    };
+  });
 }
 function drawRest(en){
   const box=$('rest'); if(!box) return;
