@@ -10,7 +10,10 @@ const MUSCLE = {
   bandrow: 'the upper back (lats and rhomboids)', bandpress: 'the chest (pectoral) muscles',
   bandohp: 'the shoulder (deltoid) muscles', bandlateral: 'the side deltoids on the shoulders',
   bandtri: 'the triceps on the back of the upper arms', bandpullapart: 'the rear deltoids and upper back',
+  assistdip: 'the triceps on the back of the upper arms',
 };
+// 畫風基準：預設 lateral＋pushup；輔助雙槓撐體用同一台機器的輔助引體向上＋雙槓撐體（3D 光澤半透明風）
+const REFS = { assistdip: ['assistpullup', 'dips'] };
 const b64 = p => fs.readFileSync(p).toString('base64');
 for (const id of process.argv.slice(2)) {
   const prompt = `IMAGE 1 is a two-panel exercise illustration whose POSES and COMPOSITION are correct but whose RENDERING STYLE is WRONG.
@@ -22,12 +25,12 @@ Redraw IMAGE 1 keeping EVERYTHING about the poses, camera angle, figure size and
 - ONLY ${MUSCLE[id] || 'the target muscle'} glows warm orange-gold with a soft halo, everything else stays dim;
 - smooth featureless head with no face;
 - background: the same very dark near-black charcoal-green flat backdrop as IMAGES 2 and 3, with a soft floor shadow;
-- equipment in dark graphite grey. Do NOT add ANY object that is not in IMAGE 1 (no extra box, bench, band or prop).
+- render it as a smooth, softly lit 3D image like IMAGES 2 and 3 (glossy translucent volume, soft shading), NOT a flat drawing with outlines or hatching;
+- equipment in dark graphite grey, rendered the same smooth 3D way as the machine in IMAGE 2. Do NOT add ANY object that is not in IMAGE 1 (no extra box, bench, band or prop).
 No divider line between the panels. Output the same 3:2 two-panel image.`;
   const body = { contents: [{ parts: [
       { inline_data: { mime_type: 'image/png', data: b64(`${TMP}/${id}-pair.png`) } },
-      { inline_data: { mime_type: 'image/png', data: b64('img/src/lateral.png') } },
-      { inline_data: { mime_type: 'image/png', data: b64('img/src/pushup.png') } },
+      ...(REFS[id] || ['lateral', 'pushup']).map(r => ({ inline_data: { mime_type: 'image/png', data: b64(`img/src/${r}.png`) } })),
       { text: prompt } ] }],
     generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: '3:2' } } };
   fs.writeFileSync(`${TMP}/rs-req-${id}.json`, JSON.stringify(body));
