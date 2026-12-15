@@ -29,7 +29,7 @@ let body = src.slice(start + '<body>'.length, end).trim();
 // 執行到才會算出來，所以沒辦法直接對「檔名」做文字取代，得改成：先把全部 40 張
 // 圖轉成 base64 存進一個查表物件，再把這行程式改成「查表查得到就用內嵌的，查
 // 不到才退回原本的相對路徑」。GitHub Pages 用的 index.html 完全不動。
-const marker = 'src="img/${ex.art}.webp"';
+const marker = 'src="img/${ex.art}.webp?v=${ART_V}"';
 if (!body.includes(marker)) {
   console.error(`找不到預期的圖片路徑寫法，index.html 是不是改過了？在找: ${marker}`);
   process.exit(1);
