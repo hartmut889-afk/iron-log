@@ -304,7 +304,9 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .setrow.on{border-color:color-mix(in srgb,var(--ok) 48%,var(--line));background:var(--okDim)}
 .setrow.warm{opacity:.62}
 .setrow.warm .setno{font-size:10px;letter-spacing:.02em}
-.setno{font-size:11px;color:var(--text3);text-align:center;font-weight:600}
+.setno{font-size:11px;color:var(--text3);text-align:center;font-weight:600;border:1px dashed transparent;border-radius:7px;padding:5px 0;width:100%}
+.setno:hover,.setno:focus-visible{border-color:var(--line2)}
+.setrow.warm .setno{border-color:var(--line2)}
 .setrow.on .setno{color:var(--ok)}
 .setrow.amrap .fld input[data-f="r"]::placeholder{color:var(--accent);font-weight:700;opacity:1}
 .fld{position:relative}
@@ -323,6 +325,9 @@ main{padding:18px 16px 0;animation:slidein .22s ease}
 .del:hover{color:#D2705E;background:rgba(210,112,94,.1)}
 .addset{margin-top:8px;width:100%;border:1px dashed var(--line2);border-radius:11px;padding:9px;font-size:13px;font-weight:600;color:var(--text3)}
 .addset:hover{color:var(--accent);border-color:var(--accent)}
+.addrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.addrow .addset{width:auto}
+.setstip{margin-top:6px;font-size:11.5px;color:var(--text3);line-height:1.5}
 
 .mix{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .mixr{display:block;background:var(--surface);padding:10px 13px 11px;text-align:left;width:100%}
@@ -2144,7 +2149,8 @@ function openDetail(eid){
   <div class="sect">
     <div class="secth"><span class="lbl">今日組數</span><span class="rule"></span></div>
     <div class="sets" id="sets"></div>
-    <button class="addset" id="addSet">＋ 新增一組</button>
+    <div class="addrow"><button class="addset" id="addSet">＋ 新增一組</button><button class="addset" id="addWarm">＋ 熱身組</button></div>
+    <div class="setstip">點左邊的組號可以切換「熱身／正式」，已填的數字不會變。熱身組不算進紀錄。</div>
   </div>
 
   <div class="sect">
@@ -2168,6 +2174,17 @@ function openDetail(eid){
       const last=en.sets[en.sets.length-1]||{w:null,r:e.d[1]};
       en.sets.push({w:last.w,r:last.r,aw:null,ar:null,ok:false});
       save(); drawSets(en,e,ru,eid); renderAll();
+    };
+    // 熱身組隨時可以加，不用先有紀錄或先套用任何搭配；插在現有熱身組後面、正式組前面
+    $('addWarm').onclick=()=>{
+      const k=en.sets.filter(s=>s.warm).length;
+      const prev=en.sets[k-1]&&en.sets[k-1].warm?en.sets[k-1]:null;
+      const ref=prev||en.sets.find(s=>!s.warm)||{};
+      en.sets.splice(k,0,{w:ref.aw!=null?ref.aw:(ref.w!=null?ref.w:null), r:prev?(prev.ar!=null?prev.ar:prev.r):8,
+        aw:null, ar:null, ok:false, warm:true});
+      save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
+      const inp=$('sets').querySelector(`.setrow[data-i="${k}"] input[data-f="w"]`);
+      if(inp) inp.focus();
     };
     $('delEntry').onclick=()=>{
       const dd=ensureDay(sel);
@@ -2193,7 +2210,7 @@ function drawSets(en,e,ru,eid){
     // 力竭組沒有目標次數，做完才填實際做到幾下
     const rPlace=s.amrap?'力竭':'–';
     return `<div class="setrow ${s.ok?'on':''} ${s.warm?'warm':''} ${s.amrap?'amrap':''}" data-i="${i}">
-      <span class="setno num">${no}</span>
+      <button class="setno num" data-a="warm" aria-label="第${no}組，點一下切換熱身或正式">${no}</button>
       <span class="fld${isAssistEx(e)?' assist':''}">${isAssistEx(e)?'<i class="tag">輔助</i>':''}<input type="number" inputmode="decimal" step="${isBandEx(e)?1:0.5}" min="0" data-f="w" value="${w!=null?fmt(toUe(e,w),true):''}" placeholder="–" aria-label="第${no}組${isBandEx(e)?'彈力帶磅數':isAssistEx(e)?'輔助重量':'重量'}"><u>${wUnit(e)}</u></span>
       <span class="setx">×</span>
       <span class="fld"><input type="number" inputmode="numeric" step="1" min="0" data-f="r" value="${r!=null?r:''}" placeholder="${rPlace}" aria-label="第${no}組次數"><u>${ru}</u></span>
@@ -2229,6 +2246,12 @@ function drawSets(en,e,ru,eid){
         if(inp){ inp.focus(); toast('力竭組請填實際做到幾下'); }
       }
     };
+    // 切換熱身／正式：只改標記，不動已填的重量次數
+    row.querySelector('[data-a="warm"]').onclick=()=>{
+      if(s.warm) delete s.warm; else s.warm=true;
+      save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
+      toast(s.warm?'已改成熱身組，不算進紀錄':'已改回正式組');
+    };
     row.querySelector('[data-a="del"]').onclick=()=>{
       if(en.sets.length<=1){ toast('至少保留一組'); return; }
       en.sets.splice(i,1); save(); drawSets(en,e,ru,eid); refreshTop(en,e,eid); renderAll();
@@ -2262,7 +2285,11 @@ function buildSets(spec,e1kg,warm){
 }
 const setLabel=s=>`${dispW(s.w)}${u()}×${s.amrap?'力竭':s.r}`;
 
-/* 已打勾的組是真實訓練紀錄，永遠不動它，只換掉還沒做的。 */
+/* 已打勾的組是真實訓練紀錄，永遠不動它，只換掉還沒做的。
+   熱身組另外處理：套用正式組的搭配時熱身組全部保留（排在最前面）；
+   再按一次「＋熱身組」只換掉還沒做的熱身組，做完的熱身照樣留著。 */
+const keepWarmDone=en=>en.sets.filter(s=>s.warm&&s.ok);
+const keepForScheme=en=>en.sets.filter(s=>s.warm).concat(en.sets.filter(s=>!s.warm&&s.ok));
 function applySets(en,e,eid,make,msg){
   const before=JSON.parse(JSON.stringify(en.sets));
   make();
@@ -2283,7 +2310,7 @@ function drawMix(en,e,b,eid){
   if(isAssistEx(e)){ drawAssistMix(en,e,b,eid); return; }
   if(!b.e1){
     box.innerHTML=`<div class="mixr" style="display:block"><span class="g">還沒有配重建議</span><br>
-      <span class="s">填入重量並打勾任一組，或到動作說明頁設定最大重量，這裡就會算出配重</span></div>`;
+      <span class="s">填入重量並打勾任一組，或到動作說明頁設定最大重量，這裡就會算出配重。想先熱身的話，按上面的「＋ 熱身組」自己填重量就好。</span></div>`;
     note.textContent='';
     return;
   }
@@ -2305,14 +2332,13 @@ function drawMix(en,e,b,eid){
     btn.onclick=()=>{
       if(btn.dataset.warm){
         applySets(en,e,eid,()=>{
-          en.sets=buildSets(WARMUP.sets,b.e1,true).concat(en.sets.filter(s=>!s.warm));
+          en.sets=keepWarmDone(en).concat(buildSets(WARMUP.sets,b.e1,true),en.sets.filter(s=>!s.warm));
         },'已插入熱身組');
         return;
       }
       const m=SCHEMES[+btn.dataset.i];
       applySets(en,e,eid,()=>{
-        const keep=en.sets.filter(s=>s.ok);
-        en.sets=keep.concat(buildSets(m.sets,b.e1));
+        en.sets=keepForScheme(en).concat(buildSets(m.sets,b.e1));
       },`已套用${m.g}`);
     };
   });
@@ -2374,11 +2400,11 @@ function drawAssistMix(en,e,b,eid){
   box.querySelectorAll('.mixr').forEach(btn=>{
     btn.onclick=()=>{
       if(btn.dataset.warm){
-        applySets(en,e,eid,()=>{ en.sets=mk(WU.sets,true).concat(en.sets.filter(s=>!s.warm)); },'已插入熱身組');
+        applySets(en,e,eid,()=>{ en.sets=keepWarmDone(en).concat(mk(WU.sets,true),en.sets.filter(s=>!s.warm)); },'已插入熱身組');
         return;
       }
       const m=SCH[+btn.dataset.i];
-      applySets(en,e,eid,()=>{ en.sets=en.sets.filter(s=>s.ok).concat(mk(m.sets)); },`已套用${+btn.dataset.i?m.g:'輔助建議'}`);
+      applySets(en,e,eid,()=>{ en.sets=keepForScheme(en).concat(mk(m.sets)); },`已套用${+btn.dataset.i?m.g:'輔助建議'}`);
     };
   });
 }
