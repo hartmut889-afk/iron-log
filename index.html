@@ -1729,7 +1729,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v16';
+const APP_VER='v17';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
@@ -1865,8 +1865,8 @@ const isAssistEx=e=>!!e&&(!!e.assist||/輔助|assisted/i.test(e.n||''));
 const volOf=entries=>{ let v=0; entries.forEach(en=>{ const ex=BYID[en.ex]; if(isBandEx(ex)||isAssistEx(ex)) return;
   en.sets.forEach(s=>{ if(s.ok&&!s.warm){ const w=s.aw!=null?s.aw:s.w, r=s.ar!=null?s.ar:s.r; if(w&&r) v+=w*r; }}); }); return v; };
 /* 「我的紀錄」兩格：一般動作＝最大重量／估算 1RM；彈力帶＝最強彈力帶／最多次數；
-   輔助動作＝最少輔助／最多次數 */
-const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:isAssistEx(e)?['最少輔助','最多次數']:['最大重量','估算 1RM'];
+   輔助動作＝最少輔助／用最少輔助時做到幾下 */
+const prK=e=>isBandEx(e)?['最強彈力帶','最多次數']:isAssistEx(e)?['最少輔助','這個輔助做到']:['最大重量','估算 1RM'];
 const prV=(e,b)=>isBandEx(e)
   ? [`${dispWe(e,b.w)}<em>lb</em>`, `${b.rmax||'–'}<em>${e.unitReps||'下'}</em>`]
   : isAssistEx(e)
@@ -1894,9 +1894,15 @@ function bestOf(exId, before){
         const kg=st.aw!=null?st.aw:st.w, rp=st.ar!=null?st.ar:st.r;
         if(!kg||!rp) continue;
         any=true;
-        // 輔助動作：輔助越少越強，所以取最小值
-        if(assist ? (!w||kg<w) : kg>w){w=kg;wd=k;}
-        if(rp>rmax) rmax=rp;
+        // 輔助動作：輔助越少越強，所以取最小值；次數只算「最少輔助那個重量」做到幾下，
+        // 輔助很多時做 20 下沒有參考價值
+        if(assist){
+          if(!w||kg<w){ w=kg; wd=k; rmax=rp; }
+          else if(kg===w&&rp>rmax){ rmax=rp; }
+        } else {
+          if(kg>w){w=kg;wd=k;}
+          if(rp>rmax) rmax=rp;
+        }
         if(!band&&!assist&&rp<=E1_MAX_REPS){
           const e=epley(kg,rp);
           if(e>e1){e1=e;ed=k;}
@@ -2303,7 +2309,7 @@ function drawMix(en,e,b,eid){
 /* 輔助動作的配重建議：用「雙重進步法」。
    上次每一組都做到 ASSIST_UP 下以上 → 輔助減一格；沒做到 → 輔助不變，先把次數做上去。
    起點用上次最少的輔助；沒有上次就用歷史最少輔助。 */
-const ASSIST_UP=10, ASSIST_REPS=8;
+const ASSIST_UP=10, ASSIST_REPS=8, ASSIST_LOW=5;
 const aStep=()=>u()==='kg'?5:10;   // 輔助機的配重片多半 5 kg 一格
 function assistPlan(b){
   const last=(b.lastSets||[]).map(s=>({w:s.aw!=null?s.aw:s.w, r:s.ar!=null?s.ar:s.r})).filter(s=>s.w>0&&s.r>0);
@@ -2311,8 +2317,11 @@ function assistPlan(b){
   const base=last.length?Math.min(...last.map(s=>s.w)):b.w;
   const allHit=last.length>0&&last.every(s=>s.r>=ASSIST_UP);
   // 不改你機器上實際用的數字，只在要減的時候往下減一格
-  const nextU=allHit?Math.max(0,toU(base)-aStep()):toU(base);
-  return {w:nextU>0?toKg(nextU):0, down:allHit, base, last:last.length>0, noAssist:allHit&&nextU<=0};
+  // 最少輔助那個重量連 5 下都做不到（例如 35kg 只做 3 下），先加回一格輔助把次數練起來
+  const rBase=last.length?Math.max(...last.filter(s=>s.w===base).map(s=>s.r)):(b.rmax||0);
+  const up=!allHit&&rBase>0&&rBase<ASSIST_LOW;
+  const nextU=allHit?Math.max(0,toU(base)-aStep()):up?toU(base)+aStep():toU(base);
+  return {w:nextU>0?toKg(nextU):0, down:allHit, up, rBase, base, last:last.length>0, noAssist:allHit&&nextU<=0};
 }
 function drawAssistMix(en,e,b,eid){
   const box=$('mix'), note=$('mixnote');
@@ -2324,8 +2333,9 @@ function drawAssistMix(en,e,b,eid){
     return;
   }
   const ru=e.unitReps||'下';
-  const title=p.noAssist?'可以挑戰不用輔助了':p.down?'下次減少輔助':'維持輔助、先加次數';
-  const why=!p.last?`從你最少的輔助 ${dispW(p.base)} ${u()} 開始。`
+  const title=p.noAssist?'可以挑戰不用輔助了':p.down?'下次減少輔助':p.up?'輔助加回一格、先練次數':'維持輔助、先加次數';
+  const why=p.up?`最少輔助 ${dispW(p.base)} ${u()} 只做到 ${p.rBase} 下，先多 ${aStep()}${u()} 輔助把每組練到 ${ASSIST_UP} 下，再往下減。`
+    :!p.last?`從你最少的輔助 ${dispW(p.base)} ${u()} 開始。`
     :p.down?`上次每組都做到 ${ASSIST_UP} 下以上，輔助可以減 ${aStep()}${u()}。`
     :`上次還沒每組都做到 ${ASSIST_UP} 下，輔助先不變，每組做到 ${ASSIST_UP} 下再減。`;
   // 輔助版的組數搭配：用「比建議輔助多幾格」表示，越輕鬆的組給越多輔助
@@ -3540,7 +3550,7 @@ function maxSectHTML(){
   const rowHTML=list=>list.map(({id,e,b})=>`<button class="maxr" data-mx="${id}">
         <span><span class="n"><i class="cdot" style="background:${PARTS[e.part].c}"></i>${e.n}</span>
         <span class="m">${PARTS[e.part].n} · ${EQ[e.eq]}${b.w?` · ${b.wd?`達成於 ${b.wd.slice(5).replace('-','/')}`:'手動設定'}`:''}</span></span>
-        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${isAssistEx(e)?`<div class="e">最少輔助${b.rmax?` · 最多 ${b.rmax} ${e.unitReps||'下'}`:''}</div>`:b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
+        <span>${b.w?`<div class="w num">${dispWe(e,b.w)}<em>${wUnit(e)}</em></div>${isAssistEx(e)?`<div class="e">最少輔助${b.rmax?` · 做到 ${b.rmax} ${e.unitReps||'下'}`:''}</div>`:b.e1?`<div class="e">推估 1RM ${dispW(b.e1)}</div>`:''}`:`<div class="w none">尚無紀錄</div>`}</span>
       </button>`).join('');
   return `
   <div class="sect">
