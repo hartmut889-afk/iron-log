@@ -100,12 +100,19 @@ const SET = {
     b: 'both arms spread WIDE OUT TO THE SIDES in a T shape, the band stretched long across the front of the chest, shoulder blades squeezed together',
     muscle: 'the rear deltoids and the upper back between the shoulder blades' },
   // 不是居家動作，但同樣用兩格法：附輔助引體向上（同一台機器）＋雙槓撐體當畫風與器材基準
-  // 使用者 12-15：人要「面對機器」→ 跟輔助引體向上同樣從背後看
-  assistdip: { ref: ['assistpullup', 'dips'], still: 'b', view: 'seen from BEHIND and slightly to the left, exactly like the camera in the first attached image: the athlete FACES THE MACHINE with the BACK toward the viewer (we see the back of the head, the back and the soles of the feet), IDENTICAL camera in both panels',
-    what: 'an ASSISTED DIP on the SAME assisted pull-up/dip machine as the first attached image: the athlete KNEELS with both knees on the machine\'s padded assist platform (lower legs bent back), and grips the two PARALLEL DIP HANDLES that stick out horizontally at hip height on both sides of the body, palms facing in. Torso leaning slightly forward. The knees on the pad and the hands on the handles stay on exactly the same spots in both panels; the platform moves up and down together with the knees',
-    a: 'TOP position of the DIP (THIS IS NOT A PULL-UP — the hands are NOT overhead and do NOT touch the upper pull-up bar): the hands grip the SAME low dip handles at hip height as in the right panel, both arms point STRAIGHT DOWN from the shoulders and are fully locked, the body is pushed UP so the shoulders are high above the handles and the knee platform is higher than in the right panel',
-    b: 'BOTTOM position: elbows bent to about 90 degrees pointing straight back, upper arms parallel to the floor, the body and the knee platform clearly LOWER in the panel than in the left panel',
-    muscle: 'the triceps on the back of the upper arms (the chest is hidden on the far side)' },
+  // 使用者 12-15：先查真實示範（StrengthLog、Fitwill：跪在踏板、面向機器、握兩側平行握把、手臂打直→彎到上臂水平）。
+  // 畫風一律比照大部分動作用的 dips 那種 3D 光澤半透明風；側面看才看得到「面向機器」、手肘角度和踏板。
+  assistdip: { ref: ['dips'], still: 'b', view: 'pure SIDE VIEW (profile) from the athlete\'s left side, IDENTICAL camera in both panels',
+    what: 'an ASSISTED DIP on a GRAVITRON-STYLE assisted dip/chin machine. The machine (dark graphite grey, smooth 3D render) stands on the RIGHT side of each panel: a tall upright frame with a visible rectangular weight stack and pull-up handles at the top. The athlete FACES THE MACHINE (faces RIGHT, toward the machine column). Both KNEES rest on the machine\'s padded knee platform, which sticks out from the machine toward the left; the lower legs are bent up behind, feet together. Both hands grip the machine\'s two PARALLEL DIP HANDLES, which stick out horizontally from the machine toward the athlete, one on each side of the body, palms facing inward. The knees on the pad and the hands on the handles stay on exactly the same spots in both panels',
+    a: 'TOP position: both arms fully STRAIGHT and locked, pointing straight down from the shoulders to the handles, torso upright with a very slight forward lean, shoulders pressed down',
+    b: 'BOTTOM position: elbows bent to about 90 degrees and pointing straight BACK (toward the left), the upper arms are horizontal, torso leaning slightly forward; the shoulders, head, hips, knees AND the knee platform are all clearly LOWER in the panel than in the left panel (the platform moves down with the knees)',
+    muscle: 'the pectoral (chest) muscles and the triceps' },
+  // 輔助引體向上：使用者 12-15 要求改回大部分動作的畫風（dips 那種），姿勢比照原圖（從背後、跪在踏板上）
+  assistpullup: { ref: ['dips'], still: 'b', view: 'seen from BEHIND and slightly to the left (three-quarter rear view), IDENTICAL camera in both panels',
+    what: 'an ASSISTED PULL-UP on a GRAVITRON-STYLE assisted pull-up machine (dark graphite grey, smooth 3D render): a tall frame with a weight-stack column, overhead pull-up handles at the top, and a padded knee platform. The athlete FACES THE MACHINE with the back toward the viewer, both knees on the padded knee platform, lower legs bent up behind, hands gripping the overhead handles slightly wider than the shoulders. The machine frame and the handles stay on exactly the same spots in both panels; only the body and the knee platform move. The RENDERING STYLE must be exactly like the attached image: bright glossy translucent amber 3D figure, softly lit, NOT a flat drawing with outlines',
+    a: 'BOTTOM position: arms almost fully STRAIGHT overhead, body hanging low, the knee platform low',
+    b: 'TOP position: elbows bent and pulled down to the sides of the ribs, the chin above the handles, the body and the knee platform clearly HIGHER in the panel than in the left panel',
+    muscle: 'the latissimus dorsi (lats) on the back' },
   bandwalk: { ref: 'squat', still: 'b', view: 'front view',
     what: `a BANDED LATERAL WALK: a short loop resistance band around both legs just above the knees, standing in a slight half squat, hands on the hips (no barbell). ${BAND}`,
     a: 'feet hip-width apart',

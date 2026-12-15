@@ -1589,8 +1589,8 @@ const MOTION={
   cablecrunch:{path:'M208 132 Q242 170 240 222', dur:3.0},
   russian:    {path:'M240 255 Q150 205 55 250', dur:3.0},
   abwheel:    {path:'M72 118 Q58 150 62 186', dur:3.0},
-  assistpullup:{path:'M140 95 L140 32', dur:3.0},
-  assistdip:  {path:'M150 88 L150 124', dur:3.0},             // 後頸：手臂打直撐起 → 彎手肘下放
+  assistpullup:{path:'M133 100 L113 38', dur:3.0},
+  assistdip:  {path:'M136 107 L150 150', dur:3.0},            // 胸口：手臂打直撐起 → 彎手肘下放（側面）
   legcurl:    {path:'M48 262 Q68 302 110 292', dur:3.0},
   reversepecdeck:{path:'M160 138 Q220 118 270 140', dur:3.0},
   pullup:     {path:'M150 150 L150 58', dur:3.0},
@@ -1628,7 +1628,7 @@ const MOTION={
   bandwalk:   {path:'M195 365 L245 365', dur:3.0},
 };
 /* 圖片換新時把 ART_V 加一，讓手機不要繼續顯示舊圖 */
-const ART_V=33;
+const ART_V=34;
 function motionLayer(ex){
   const m=MOTION[ex.id];
   if(!m || ex.custom) return artLayer(ex);
