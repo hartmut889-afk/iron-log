@@ -99,6 +99,12 @@ const SET = {
     a: 'both arms point STRAIGHT FORWARD in front of the chest, hands only shoulder-width apart, the band short between them',
     b: 'both arms spread WIDE OUT TO THE SIDES in a T shape, the band stretched long across the front of the chest, shoulder blades squeezed together',
     muscle: 'the rear deltoids and the upper back between the shoulder blades' },
+  // 不是居家動作，但同樣用兩格法：附輔助引體向上（同一台機器）＋雙槓撐體當畫風與器材基準
+  assistdip: { ref: ['assistpullup', 'dips'], still: 'b', view: 'three-quarter view from the front-left, IDENTICAL camera in both panels',
+    what: 'an ASSISTED DIP on the SAME assisted pull-up/dip machine as the first attached image: the athlete KNEELS with both knees on the machine\'s padded assist platform (lower legs bent back), and grips the two PARALLEL DIP HANDLES that stick out horizontally at hip height on both sides of the body, palms facing in. Torso leaning slightly forward. The knees on the pad and the hands on the handles stay on exactly the same spots in both panels; the platform moves up and down together with the knees',
+    a: 'TOP position of the DIP (THIS IS NOT A PULL-UP — the hands are NOT overhead and do NOT touch the upper pull-up bar): the hands grip the SAME low dip handles at hip height as in the right panel, both arms point STRAIGHT DOWN from the shoulders and are fully locked, the body is pushed UP so the shoulders are high above the handles and the knee platform is higher than in the right panel',
+    b: 'BOTTOM position: elbows bent to about 90 degrees pointing straight back, upper arms parallel to the floor, the body and the knee platform clearly LOWER in the panel than in the left panel',
+    muscle: 'the pectoral (chest) muscles and the triceps' },
   bandwalk: { ref: 'squat', still: 'b', view: 'front view',
     what: `a BANDED LATERAL WALK: a short loop resistance band around both legs just above the knees, standing in a slight half squat, hands on the hips (no barbell). ${BAND}`,
     a: 'feet hip-width apart',
@@ -126,8 +132,8 @@ function imageFrom(res) {
 const ids = process.argv.slice(2);
 for (const [id, x] of Object.entries(SET)) {
   if (ids.length && !ids.includes(id)) continue;
-  const prompt = `The attached image is one illustration from our fitness app. Draw a NEW illustration in EXACTLY the
-same art style, palette, rendering and background as the attached image.
+  const prompt = `The attached image${[].concat(x.ref).length>1?'s are illustrations':' is one illustration'} from our fitness app. Draw a NEW illustration in EXACTLY the
+same art style, palette, rendering and background as the attached image${[].concat(x.ref).length>1?'s':''}.
 
 ${STYLE}
 
@@ -144,9 +150,10 @@ Do NOT draw any vertical line, seam, border, divider or gap in the middle of the
 simply continues from the left panel into the right panel.
 THE HEAD IN BOTH PANELS IS A SMOOTH FEATURELESS MANNEQUIN FORM: absolutely no eyes, eyebrows, nose, mouth, lips or ears.
 The glowing target muscle in BOTH panels is ${x.muscle}.`;
+  const refs = [].concat(x.ref);   // 可以附一張或多張基準圖
   const body = {
     contents: [{ parts: [
-      { inline_data: { mime_type: 'image/png', data: b64(`img/src/${x.ref}.png`) } },
+      ...refs.map(r => ({ inline_data: { mime_type: 'image/png', data: b64(`img/src/${r}.png`) } })),
       { text: prompt },
     ] }],
     generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: '3:2' } },

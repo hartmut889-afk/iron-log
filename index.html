@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>鐵日誌</title>
-<meta name="description" content="個人健身課表與訓練紀錄：規劃每日訓練、記錄最大重量與組數，內建 76 個動作（含居家自重與彈力帶）的圖示、出力方向與動作要領。">
+<meta name="description" content="個人健身課表與訓練紀錄：規劃每日訓練、記錄最大重量與組數，內建 77 個動作（含居家自重與彈力帶）的圖示、出力方向與動作要領。">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#F1EEE7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
@@ -752,6 +752,16 @@ const DB = [
     eq:['pullbar'], ar:[{at:'hip',d:[0,-1],l:22}]},
  d:[3,8,90]},
 
+{id:'assistdip', n:'輔助雙槓撐體', en:'Assisted Dip', part:'chest', eq:'machine', assist:true,
+ pri:['ch','tri'], sec:['del'], force:'垂直推',
+ fn:'跪在輔助踏板上減輕體重，雙手握兩側握把，彎手肘下放再推回手臂打直。',
+ cues:['配重越重代表輔助越多，能力進步就往下調','上身微微前傾會偏胸，挺直則偏三頭','下放到上臂與地面平行','肩膀壓低遠離耳朵，不要縮脖子'],
+ bad:['下放過深造成肩關節夾擠','靠踏板反彈把自己彈上去'],
+ br:'下放吸氣，撐起吐氣',
+ f:{v:'front', p:P({torso:188, sh:[-5,7], el:[-4,6], hip:[6,-4], kn:[-80,80], dy:-6, s:.92}),
+    eq:['dipbar'], ar:[{at:'hip',d:[0,-1],l:24}]},
+ d:[3,8,90]},
+
 {id:'straightarm', n:'直臂下拉', en:'Straight-arm Pulldown', part:'back', eq:'machine',
  pri:['lat'], sec:['tri','ser'], force:'肩伸展',
  fn:'站在高位滑輪前，手臂幾乎伸直，把橫桿或繩索由眼睛高度往下壓到大腿前方。',
@@ -1350,7 +1360,7 @@ const DB = [
     eq:[], ar:[{at:'kneeR',d:[1,0],l:18}]},
  d:[3,12,45]}
 ];
-/* 內建 76 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
+/* 內建 77 個動作都有解剖插畫（img/<id>.webp，檔名同 id）。
    自訂動作沒有圖，會退回 figureSVG() 畫的人形示意圖；插畫載不到時也一樣。 */
 DB.forEach(e=>{ if(!e.custom) e.art=e.id; });
 
@@ -1580,6 +1590,7 @@ const MOTION={
   russian:    {path:'M240 255 Q150 205 55 250', dur:3.0},
   abwheel:    {path:'M72 118 Q58 150 62 186', dur:3.0},
   assistpullup:{path:'M140 95 L140 32', dur:3.0},
+  assistdip:  {path:'M166 95 L178 130', dur:3.0},             // 胸口：手臂打直撐起 → 彎手肘下放
   legcurl:    {path:'M48 262 Q68 302 110 292', dur:3.0},
   reversepecdeck:{path:'M160 138 Q220 118 270 140', dur:3.0},
   pullup:     {path:'M150 150 L150 58', dur:3.0},
@@ -1729,7 +1740,7 @@ svg.fig.sm .ar,svg.fig.sm .arh{opacity:.85}
 const KEY='backyard_gym_v1', BAK=KEY+'_bak';
 /* 意見回饋：送到作者試算表上的 Apps Script 收件端（scripts/feedback-endpoint.gs）。留空就不顯示回饋入口。 */
 const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbx4CX85NyiCoTBfI70YuARVaUoc8rH9_qoL7IUrNTf_8i2Yj5KOZ23E3N54Yf0ELADB/exec';
-const APP_VER='v17';
+const APP_VER='v18';
 const Store=(()=>{
   let ok=false, why='', mem=Object.create(null);
   try{
