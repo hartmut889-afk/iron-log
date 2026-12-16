@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'www');
 
 // App 真正需要的檔案；原始大圖（img/src）、腳本、商店素材都不放進去，App 才不會太大
-const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'support.html'];
+const FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'privacy.html', 'support.html', 'delete-data.html'];
 const DIRS = ['icons', 'img'];
 const SKIP = [join(root, 'img', 'src'), join(root, 'img', 'motion', 'src')];
 

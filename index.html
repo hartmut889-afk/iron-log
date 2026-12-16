@@ -1800,6 +1800,69 @@ function mkEntry(exId){
 }
 function mkTemplate(t){ return {id:uid(), name:t.name, accent:t.accent, entries:t.ids.map(mkEntry).filter(Boolean)}; }
 
+/* ── 資料安全整理 ──────────────────────────────────────
+   使用者打的名字（自訂動作、範本）會被畫到畫面上。如果名字裡藏了 <script> 這類程式碼，
+   或匯入了別人改過的備份檔，App 可能被塞程式碼、或因為資料格式怪掉而打不開。
+   所以：名字裡的 < > " 一律換成全形字（看起來幾乎一樣，但不會被當成程式碼），
+   數字欄位只收數字，部位、器材、顏色只收 App 認得的值，對不上的就丟掉。 */
+const SAFE_MAP={'<':'＜','>':'＞','"':'＂'};
+const safeText=(v,max=60)=>String(v==null?'':v).replace(/[<>"]/g,c=>SAFE_MAP[c]).slice(0,max);
+const safeNum=v=>{ if(v==null||v==='') return null; const n=+v; return isFinite(n)?n:null; };
+const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+function mkCustom(id,n,part,eq,d){
+  return {id, n:safeText(n), en:'', part:PARTS[part]?part:Object.keys(PARTS)[0], eq:EQ[eq]?eq:Object.keys(EQ)[0],
+    pri:[], sec:[], force:'自訂', fn:'自訂動作，尚未填寫發力說明。', cues:['依你自己的動作標準執行'], bad:['注意不要用代償姿勢完成'],
+    br:'發力時吐氣，回位時吸氣', f:{v:'front',p:P({}),eq:[],ar:[]},
+    d:(Array.isArray(d)&&d.length===3&&d.every(x=>safeNum(x)>0))?d.map(Number):[3,10,90], custom:true};
+}
+function tidySet(x){
+  x=x&&typeof x==='object'?x:{};
+  const o={w:safeNum(x.w), r:safeNum(x.r), aw:safeNum(x.aw), ar:safeNum(x.ar), ok:!!x.ok};
+  if(x.amrap) o.amrap=true;
+  if(x.warm) o.warm=true;
+  return o;
+}
+function tidyEntry(en){
+  if(!en||typeof en!=='object'||typeof en.ex!=='string'||!BYID[en.ex]||!Array.isArray(en.sets)) return null;
+  return {id:safeText(en.id||uid(),20), ex:en.ex, rest:safeNum(en.rest)||BYID[en.ex].d[2], sets:en.sets.slice(0,30).map(tidySet)};
+}
+function tidyState(o){
+  const st=o.settings&&typeof o.settings==='object'?o.settings:{};
+  const out={version:1, bakAt:safeNum(o.bakAt)||0,
+    settings:{unit:st.unit==='lb'?'lb':'kg',
+      ...(safeNum(st.weekGoal)>=1&&safeNum(st.weekGoal)<=7?{weekGoal:Math.round(st.weekGoal)}:{}),
+      ...(st.timer==='manual'?{timer:'manual'}:{}),
+      ...(typeof st.shareStyle==='string'?{shareStyle:safeText(st.shareStyle,12)}:{}),
+      ...(typeof st.shareBg==='string'?{shareBg:safeText(st.shareBg,20)}:{})}};
+  // 自訂動作要先放進動作庫，後面的課表才對得到
+  out.custom=(Array.isArray(o.custom)?o.custom:[])
+    .filter(c=>c&&typeof c.id==='string'&&/^c_[a-z0-9]{1,12}$/.test(c.id)&&String(c.n||'').trim())
+    .map(c=>mkCustom(c.id,c.n,c.part,c.eq,c.d));
+  out.custom.forEach(c=>{ if(!BYID[c.id]){ DB.push(c); BYID[c.id]=c; } else if(BYID[c.id].custom) Object.assign(BYID[c.id],c); });
+  out.days={};
+  if(o.days&&typeof o.days==='object') for(const k in o.days){
+    const d=o.days[k]; if(!DATE_RE.test(k)||!d||typeof d!=='object') continue;
+    const day={entries:(Array.isArray(d.entries)?d.entries:[]).map(tidyEntry).filter(Boolean)};
+    if(d.cool) day.cool=1;
+    if(d.coolSkip) day.coolSkip=1;
+    out.days[k]=day;
+  }
+  out.templates=(Array.isArray(o.templates)?o.templates:[]).filter(t=>t&&typeof t==='object').map(t=>({
+    id:safeText(t.id||uid(),20), name:safeText(t.name)||'我的範本',
+    accent:/^#[0-9a-fA-F]{3,8}$/.test(t.accent)?t.accent:'#E5A44C',
+    entries:(Array.isArray(t.entries)?t.entries:[]).map(tidyEntry).filter(Boolean)}));
+  out.manualMax={};
+  if(o.manualMax&&typeof o.manualMax==='object') for(const k in o.manualMax){
+    if(!BYID[k]) continue;
+    const v=o.manualMax[k];
+    if(typeof v==='number'){ if(v>0) out.manualMax[k]={w:v,r:1}; }   // 舊版存成單一數字，視為 1RM
+    else if(v&&safeNum(v.w)>0) out.manualMax[k]={w:safeNum(v.w), r:safeNum(v.r)>0?safeNum(v.r):1};
+  }
+  out.body=(Array.isArray(o.body)?o.body:[]).filter(b=>b&&DATE_RE.test(b.d))
+    .map(b=>({d:b.d, w:safeNum(b.w), f:safeNum(b.f)})).filter(b=>b.w>0||b.f>0);
+  return out;
+}
+
 let S, recovered=false;
 function parseState(raw){
   try{ const o=JSON.parse(raw||'null'); return (o&&o.version===1&&o.days)?o:null; }catch(_){ return null; }
@@ -1813,17 +1876,7 @@ function load(){
     S.days[iso(new Date())]={entries:S.templates[0].entries.map(cloneEntry)};
     save();
   } else {
-    S=s;
-    S.settings=S.settings||{unit:'kg'};
-    S.days=S.days||{}; S.templates=S.templates||[]; S.custom=S.custom||[]; S.manualMax=S.manualMax||{};
-    S.body=Array.isArray(S.body)?S.body.filter(b=>b&&b.d&&(b.w>0||b.f>0)):[];
-    // 舊版把手動最大重量存成單一數字，補上次數欄位（數字視為 1RM）
-    for(const k in S.manualMax){
-      const v=S.manualMax[k];
-      if(typeof v==='number') S.manualMax[k]= v>0 ? {w:v,r:1} : undefined;
-      if(!S.manualMax[k]||!(S.manualMax[k].w>0)) delete S.manualMax[k];
-    }
-    S.custom.forEach(c=>{ if(!BYID[c.id]) { DB.push(c); BYID[c.id]=c; } });
+    S=tidyState(s);
     // 新增的課表範本（例如 Full Body A/B）補進既有存檔，用名字比對、不動使用者已有的範本
     const haveNames=new Set(S.templates.map(t=>t.name));
     TPL_SEED.forEach(t=>{ if(!haveNames.has(t.name)) S.templates.push(mkTemplate(t)); });
@@ -2997,11 +3050,9 @@ function addCustomExercise(){
       $('cxEqs').querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); };
     const doSave=()=>{
       const n=inp.value.trim(); if(!n){ toast('請填入動作名稱'); inp.focus(); return; }
-      const e={id:'c_'+uid(), n, en:'', part:cp, eq:ce, pri:[], sec:[], force:'自訂',
-        fn:'自訂動作，尚未填寫發力說明。', cues:['依你自己的動作標準執行'], bad:['注意不要用代償姿勢完成'],
-        br:'發力時吐氣，回位時吸氣', f:{v:'front',p:P({}),eq:[],ar:[]}, d:[3,10,90], custom:true};
+      const e=mkCustom('c_'+uid(), n, cp, ce);
       DB.push(e); BYID[e.id]=e; S.custom.push(e); save();
-      openLibrary(); libSel.add(e.id); libQ=n.toLowerCase(); $('libQ').value=n; drawLib();
+      openLibrary(); libSel.add(e.id); libQ=e.n.toLowerCase(); $('libQ').value=e.n; drawLib();
       const add=$('libAdd'); if(add){ add.disabled=false; add.textContent='加入 1 個動作'; }
       toast('已新增，已幫你勾選，按「加入」即可');
     };
@@ -3126,7 +3177,7 @@ function saveAsTemplate(){
     const inp=$('tplName'); inp.value=def; inp.focus(); inp.select();
     const doSave=()=>{
       const name=inp.value.trim(); if(!name){ toast('請填入範本名稱'); return; }
-      S.templates.push({id:uid(), name, accent:PARTS[parts[0]]?PARTS[parts[0]].c:'#E5A44C', entries:dd.entries.map(cloneEntry)});
+      S.templates.push({id:uid(), name:safeText(name), accent:PARTS[parts[0]]?PARTS[parts[0]].c:'#E5A44C', entries:dd.entries.map(cloneEntry)});
       save(); closeSheet(); toast('已存成範本');
     };
     $('tplSave').onclick=doSave;
@@ -3479,8 +3530,16 @@ function applyBackup(text){
   if(!o||o.version!==1||!o.days){ toast('備份格式不正確'); return; }
   const days=Object.keys(o.days).length;
   if(!confirm(`還原會覆蓋目前所有資料，換成備份裡的 ${days} 天課表。確定嗎？`)) return;
+  // 還原前先把目前的資料放進備用檔；備份檔如果有問題，就退回原本的資料，不讓 App 壞掉
+  const prev=Store.read(KEY);
+  if(prev) Store.write(BAK,prev);
   Store.write(KEY,JSON.stringify(o));
-  load(); closeSheet(); renderAll(); updateWarn(); toast('已還原備份');
+  try{ load(); renderAll(); }
+  catch(_){
+    if(prev) Store.write(KEY,prev);
+    load(); renderAll(); toast('這個備份檔讀不進來，原本的資料都還在'); return;
+  }
+  closeSheet(); updateWarn(); toast('已還原備份');
 }
 /* ═══════════════════════════════════════════════════════
    9b. 身體紀錄（體重／體脂趨勢）與最大重量總覽
